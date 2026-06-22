@@ -1,0 +1,10 @@
+# Netlify configuration for Calibur
+# Serverless functions live in netlify/functions and proxy AI calls so the
+# GROQ_API_KEY stays server-side. Set that key in the Netlify dashboard.
+
+[build]
+  publish = "."
+  functions = "netlify/functions"
+
+[functions]
+  node_bundler = "esbuild"

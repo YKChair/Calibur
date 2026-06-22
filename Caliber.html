@@ -1,0 +1,2895 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#070910">
+<title>CALIBER // SYSTEM</title>
+<script src="https://identity.netlify.com/v1/netlify-identity-widget.js"></script>
+<script src="https://accounts.google.com/gsi/client" async defer></script>
+<style>
+/* ============ DESIGN SYSTEM ============ */
+:root {
+  --bg: #0f1115;            /* ultra-dark matte charcoal */
+  --bg2: #14161b;
+  --panel: #161a22;         /* deep leather-black */
+  --panel2: #1b1f28;
+  --line: #2d323f;          /* weathered border */
+  --text: #e8e4da;          /* warm parchment-white */
+  --dim: #8a8377;
+  --blue: #c9a86a;          /* brass (primary accent) */
+  --blue-soft: rgba(201, 168, 106, 0.12);
+  --purple: #b08968;        /* bronze (secondary accent) */
+  --purple-soft: rgba(176, 137, 104, 0.14);
+  --red: #9b2c2c;           /* sealing wax */
+  --gold: #d9b36a;
+  --green: #7a9b6d;         /* sage */
+  --paper: #f4f1ea;         /* bone / creampaper */
+  --ink: #2c2520;           /* dark ink */
+  --wax: #9b2c2c;
+  --mono: "SF Mono", "Cascadia Code", "Consolas", monospace;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+html { font-size: 16px; }
+body {
+  font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+  background:
+    radial-gradient(1200px 600px at 80% -10%, rgba(139,92,246,0.08), transparent 60%),
+    radial-gradient(900px 500px at 10% 110%, rgba(46,230,255,0.06), transparent 60%),
+    var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  padding-bottom: 84px;
+  letter-spacing: 0.2px;
+}
+::selection { background: var(--blue-soft); }
+
+/* clipped-corner geometric panel */
+.panel {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  clip-path: polygon(12px 0, 100% 0, 100% calc(100% - 12px), calc(100% - 12px) 100%, 0 100%, 0 12px);
+  padding: 16px;
+  margin-bottom: 14px;
+  position: relative;
+}
+.panel::before {
+  content: ""; position: absolute; top: 0; left: 0; right: 0; height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(46,230,255,0.45), transparent);
+}
+.panel.purple::before { background: linear-gradient(90deg, transparent, rgba(139,92,246,0.55), transparent); }
+.p-label {
+  font-family: var(--mono); font-size: 10px; letter-spacing: 2.5px;
+  color: var(--blue); text-transform: uppercase; margin-bottom: 12px;
+  display: flex; align-items: center; gap: 8px;
+}
+.p-label::after { content: ""; flex: 1; height: 1px; background: var(--line); }
+.p-label.purple { color: var(--purple); }
+.p-label.red { color: var(--red); }
+
+header {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 16px 18px 8px; max-width: 680px; margin: 0 auto;
+}
+header .logo { font-family: var(--mono); font-size: 18px; letter-spacing: 4px; font-weight: 700; }
+header .logo b { color: var(--blue); text-shadow: 0 0 12px rgba(46,230,255,0.7); }
+header .sys-time { font-family: var(--mono); font-size: 10px; color: var(--dim); letter-spacing: 1.5px; }
+header .gear { background:none; border:1px solid var(--line); color:var(--dim); font-size:14px; padding:6px 10px; cursor:pointer; clip-path: polygon(6px 0,100% 0,100% calc(100% - 6px),calc(100% - 6px) 100%,0 100%,0 6px); }
+
+main { max-width: 680px; margin: 0 auto; padding: 6px 14px; }
+.view { display: none; }
+.view.active { display: block; animation: vin 0.22s ease both; will-change: opacity, transform; }
+@keyframes vin { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+/* ============ NAV ============ */
+nav {
+  position: fixed; bottom: 0; left: 0; right: 0; z-index: 60;
+  background: rgba(10, 13, 22, 0.96); border-top: 1px solid var(--line);
+  display: flex; justify-content: space-around; align-items: flex-end;
+  padding: 8px 4px calc(10px + env(safe-area-inset-bottom));
+  backdrop-filter: blur(12px);
+}
+nav button {
+  background: none; border: none; color: var(--dim); cursor: pointer;
+  font-family: var(--mono); font-size: 9px; letter-spacing: 1.5px;
+  display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 4px 8px;
+}
+nav button svg { width: 22px; height: 22px; stroke: currentColor; fill: none; stroke-width: 1.5; }
+nav button.active { color: var(--blue); text-shadow: 0 0 10px rgba(46,230,255,0.6); }
+nav button.ai-orb { margin-top: -22px; gap: 5px; color: var(--purple); }
+nav button.ai-orb .orb {
+  width: 52px; height: 52px; display: grid; place-items: center;
+  background: var(--bg2); border: 1px solid var(--purple);
+  clip-path: polygon(50% 0, 93% 25%, 93% 75%, 50% 100%, 7% 75%, 7% 25%);
+  box-shadow: 0 0 18px rgba(139,92,246,0.45);
+}
+nav button.ai-orb canvas { width: 36px; height: 36px; }
+
+/* ============ ELEMENTS ============ */
+.btn {
+  font-family: var(--mono); font-size: 12px; letter-spacing: 1.5px; text-transform: uppercase;
+  background: var(--blue-soft); color: var(--blue); border: 1px solid var(--blue);
+  padding: 11px 18px; cursor: pointer;
+  clip-path: polygon(8px 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%, 0 8px);
+  transition: box-shadow 0.15s;
+}
+.btn:active { box-shadow: 0 0 16px rgba(46,230,255,0.5) inset; }
+.btn.purple { background: var(--purple-soft); color: #c4b0ff; border-color: var(--purple); }
+.btn.red { background: rgba(255,59,79,0.12); color: var(--red); border-color: var(--red); }
+.btn.gold { background: rgba(255,211,77,0.1); color: var(--gold); border-color: var(--gold); }
+.btn.dim { background: transparent; color: var(--dim); border-color: var(--line); }
+.btn.wide { width: 100%; display: block; }
+.btn.sm { padding: 7px 12px; font-size: 10px; }
+.btn:disabled { opacity: 0.35; cursor: not-allowed; }
+
+input, select, textarea {
+  background: var(--panel2); border: 1px solid var(--line); color: var(--text);
+  padding: 11px 12px; font-size: 15px; width: 100%; font-family: inherit;
+  clip-path: polygon(6px 0, 100% 0, 100% calc(100% - 6px), calc(100% - 6px) 100%, 0 100%, 0 6px);
+}
+input:focus, select:focus, textarea:focus { outline: none; border-color: var(--blue); box-shadow: 0 0 0 1px var(--blue), 0 0 14px rgba(46,230,255,0.18); }
+input[type="date"] { color-scheme: dark; }
+.row { display: flex; gap: 8px; margin-bottom: 8px; align-items: center; }
+.row > * { flex: 1; }
+.row > .fix { flex: 0 0 auto; width: auto; }
+
+.bar { background: #0d1120; border: 1px solid var(--line); height: 16px; position: relative; overflow: hidden;
+  clip-path: polygon(5px 0, 100% 0, 100% calc(100% - 5px), calc(100% - 5px) 100%, 0 100%, 0 5px); }
+.bar > div { height: 100%; background: linear-gradient(90deg, #1576ff, var(--blue)); box-shadow: 0 0 12px rgba(46,230,255,0.6); transition: width 0.5s cubic-bezier(.2,.8,.2,1); }
+.bar.gold > div { background: linear-gradient(90deg, #c98a00, var(--gold)); box-shadow: 0 0 12px rgba(255,211,77,0.5); }
+.bar.red > div { background: linear-gradient(90deg, #a01020, var(--red)); box-shadow: 0 0 12px rgba(255,59,79,0.5); }
+.bar.green > div { background: linear-gradient(90deg, #0a9c5c, var(--green)); box-shadow: 0 0 12px rgba(62,240,160,0.5); }
+.bar.purple > div { background: linear-gradient(90deg, #5b30c9, var(--purple)); box-shadow: 0 0 12px rgba(139,92,246,0.6); }
+
+.mono { font-family: var(--mono); }
+.dim { color: var(--dim); }
+.sm { font-size: 12px; }
+.xs { font-size: 10px; letter-spacing: 1px; }
+.mt8 { margin-top: 8px; } .mt12 { margin-top: 12px; } .mb8 { margin-bottom: 8px; }
+.center { text-align: center; }
+.flex-sb { display: flex; justify-content: space-between; align-items: center; }
+.empty { color: var(--dim); text-align: center; padding: 22px 10px; font-size: 13px; font-family: var(--mono); letter-spacing: 1px; }
+
+/* ============ STATUS VIEW ============ */
+.status-head { display: flex; gap: 14px; align-items: center; }
+.tier-badge {
+  flex: 0 0 72px; height: 80px; display: grid; place-items: center;
+  background: var(--bg2); border: 1px solid var(--blue);
+  clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
+  box-shadow: 0 0 22px rgba(46,230,255,0.25), 0 0 22px rgba(46,230,255,0.15) inset;
+}
+.tier-badge span { font-family: var(--mono); font-size: 34px; font-weight: 800; color: var(--blue); text-shadow: 0 0 16px rgba(46,230,255,0.8); }
+.status-id .name { font-size: 20px; font-weight: 700; letter-spacing: 1px; }
+.status-id .meta { font-family: var(--mono); font-size: 11px; color: var(--dim); letter-spacing: 1.5px; margin-top: 4px; }
+.status-id .meta b { color: var(--gold); }
+.xp-line { display: flex; justify-content: space-between; font-family: var(--mono); font-size: 10px; color: var(--dim); letter-spacing: 1px; margin: 12px 0 5px; }
+.attr-row { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
+.attr-row .a-tag { flex: 0 0 44px; font-family: var(--mono); font-weight: 700; font-size: 14px; letter-spacing: 2px; }
+.attr-row .a-tag.str { color: var(--red); } .attr-row .a-tag.vit { color: var(--green); } .attr-row .a-tag.agi { color: var(--blue); }
+.attr-row .bar { flex: 1; height: 10px; }
+.attr-row .a-val { flex: 0 0 40px; text-align: right; font-family: var(--mono); font-size: 14px; }
+.wave-strip { width: 100%; height: 56px; cursor: pointer; display: block; }
+
+/* ============ QUESTS ============ */
+.quest-item {
+  display: flex; align-items: center; gap: 12px;
+  background: var(--panel2); border: 1px solid var(--line);
+  padding: 12px; margin-bottom: 8px;
+  clip-path: polygon(8px 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%, 0 8px);
+}
+.quest-item.done { opacity: 0.45; }
+.quest-item.done .q-name { text-decoration: line-through; }
+.q-check {
+  flex: 0 0 26px; height: 26px; border: 1px solid var(--blue); cursor: pointer;
+  display: grid; place-items: center; color: transparent; font-size: 15px;
+  clip-path: polygon(5px 0, 100% 0, 100% calc(100% - 5px), calc(100% - 5px) 100%, 0 100%, 0 5px);
+  background: var(--bg2);
+}
+.quest-item.done .q-check { color: var(--blue); background: var(--blue-soft); }
+.q-body { flex: 1; }
+.q-name { font-size: 14px; font-weight: 600; }
+.q-rewards { font-family: var(--mono); font-size: 10px; color: var(--dim); letter-spacing: 1px; margin-top: 3px; }
+.q-rewards b.xp { color: var(--blue); } .q-rewards b.gp { color: var(--gold); }
+.q-attr { flex: 0 0 auto; font-family: var(--mono); font-size: 9px; letter-spacing: 1px; padding: 3px 7px; border: 1px solid var(--line); color: var(--dim); }
+.q-del { background:none; border:none; color:var(--dim); cursor:pointer; font-size:14px; padding:4px; }
+
+/* ============ PENALTY OVERLAY ============ */
+#penaltyOverlay {
+  position: fixed; inset: 0; z-index: 200; display: none;
+  background:
+    repeating-linear-gradient(0deg, transparent 0 34px, rgba(255,59,79,0.05) 34px 35px),
+    repeating-linear-gradient(90deg, transparent 0 34px, rgba(255,59,79,0.05) 34px 35px),
+    radial-gradient(800px 500px at 50% 20%, rgba(255,59,79,0.16), transparent 60%), #0a0508;
+  padding: 40px 24px; text-align: center; overflow-y: auto;
+}
+.pun-lock { color: #ff5a6b; letter-spacing: 2px; margin-top: 14px; border: 1px solid rgba(255,59,79,0.4); display: inline-block; padding: 8px 14px; background: rgba(255,59,79,0.06); }
+#penaltyOverlay.active { display: block; animation: redpulse 2.4s ease-in-out infinite; }
+@keyframes redpulse { 0%,100% { box-shadow: 0 0 0 9999px rgba(255,59,79,0) inset; } 50% { box-shadow: 0 0 120px rgba(255,59,79,0.12) inset; } }
+#penaltyOverlay h1 { font-family: var(--mono); color: var(--red); font-size: 26px; letter-spacing: 6px; margin: 30px 0 8px; text-shadow: 0 0 24px rgba(255,59,79,0.8); }
+#penaltyOverlay .warn-hex { width: 84px; height: 92px; margin: 0 auto; display: grid; place-items: center; border: 1px solid var(--red); clip-path: polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%); box-shadow: 0 0 30px rgba(255,59,79,0.4); font-size: 38px; color: var(--red); }
+#penaltyTimer { font-family: var(--mono); font-size: 56px; color: var(--red); letter-spacing: 4px; margin: 26px 0; text-shadow: 0 0 30px rgba(255,59,79,0.7); }
+
+/* ============ AI CHAT ============ */
+#aiOverlay { position: fixed; inset: 0; z-index: 150; display: none; flex-direction: column; background: rgba(7,9,16,0.98); }
+#aiOverlay.active { display: flex; }
+#aiHead { display: flex; justify-content: space-between; align-items: center; padding: 14px 16px; border-bottom: 1px solid var(--line); }
+#aiWaveBig { width: 100%; height: 90px; flex: 0 0 auto; }
+#aiMsgs { flex: 1; overflow-y: auto; padding: 12px 16px; }
+.msg { max-width: 86%; margin-bottom: 10px; padding: 10px 14px; font-size: 14px; line-height: 1.5; white-space: pre-wrap; }
+.msg.sys { background: var(--purple-soft); border: 1px solid rgba(139,92,246,0.4); clip-path: polygon(8px 0,100% 0,100% calc(100% - 8px),calc(100% - 8px) 100%,0 100%,0 8px); }
+.msg.usr { background: var(--blue-soft); border: 1px solid rgba(46,230,255,0.35); margin-left: auto; clip-path: polygon(0 0,calc(100% - 8px) 0,100% 8px,100% 100%,8px 100%,0 calc(100% - 8px)); }
+.msg .who { font-family: var(--mono); font-size: 9px; letter-spacing: 2px; color: var(--dim); margin-bottom: 5px; }
+#aiInput { display: flex; gap: 8px; padding: 12px 16px calc(14px + env(safe-area-inset-bottom)); border-top: 1px solid var(--line); }
+.persona-pick { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 10px 16px; }
+.persona-pick button { font-family: var(--mono); font-size: 10px; letter-spacing: 1px; background: var(--panel2); border: 1px solid var(--line); color: var(--dim); padding: 9px 6px; cursor: pointer; }
+.persona-pick button.active { border-color: var(--purple); color: #c4b0ff; box-shadow: 0 0 10px rgba(139,92,246,0.3); }
+
+/* ============ INVENTORY / TANK ============ */
+.tank-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+.tank-cell { text-align: center; }
+.tank-cell .t-val { font-family: var(--mono); font-size: 17px; font-weight: 700; }
+.tank-cell .t-lbl { font-family: var(--mono); font-size: 9px; letter-spacing: 1.5px; color: var(--dim); margin: 4px 0 6px; }
+.quick-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.quick-grid button { background: var(--panel2); border: 1px solid var(--line); color: var(--text); padding: 10px 8px; cursor: pointer; font-size: 12px; clip-path: polygon(6px 0,100% 0,100% calc(100% - 6px),calc(100% - 6px) 100%,0 100%,0 6px); }
+.quick-grid button small { display: block; color: var(--dim); font-family: var(--mono); font-size: 9px; margin-top: 3px; }
+.meal-slot { border: 1px solid var(--line); background: var(--panel2); padding: 12px; margin-bottom: 10px; clip-path: polygon(8px 0,100% 0,100% calc(100% - 8px),calc(100% - 8px) 100%,0 100%,0 8px); }
+.meal-head { font-family: var(--mono); font-size: 11px; letter-spacing: 2px; color: var(--blue); display: flex; justify-content: space-between; margin-bottom: 8px; }
+.meal-head .kcal { color: var(--dim); }
+.f-label { display: block; font-family: var(--mono); font-size: 9px; letter-spacing: 2.5px; color: var(--blue); text-shadow: 0 0 8px rgba(46,230,255,0.45); margin: 10px 0 5px; text-transform: uppercase; text-align: left; }
+.f-label.purple { color: var(--purple); text-shadow: 0 0 8px rgba(139,92,246,0.5); }
+
+/* ============ PERF — GPU COMPOSITING HINTS ============ */
+.bar > div { will-change: width; transform: translateZ(0); }
+.tier-badge, nav button.ai-orb .orb, .toast, .levelup .lu-box h1, #penaltyTimer { will-change: transform, box-shadow; transform: translateZ(0); }
+.wave-strip, #aiWaveBig, nav button.ai-orb canvas { will-change: transform; transform: translateZ(0); }
+header .logo b, nav button.active { will-change: text-shadow; }
+
+/* ============ QUICK WORKOUT HUB ============ */
+.hub-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.hub-btn { font-family: var(--mono); font-size: 12px; letter-spacing: 1.5px; padding: 14px 8px; cursor: pointer; text-align: center; background: var(--panel2); clip-path: polygon(8px 0,100% 0,100% calc(100% - 8px),calc(100% - 8px) 100%,0 100%,0 8px); transform: translateZ(0); }
+.hub-btn small { display: block; margin-top: 5px; font-size: 9px; color: var(--dim); letter-spacing: 1px; }
+.hub-btn.str { border: 1px solid var(--red); color: #ff8a96; }
+.hub-btn.agi { border: 1px solid var(--blue); color: var(--blue); }
+.hub-btn.clicked { animation: hubclick 0.18s ease; }
+@keyframes hubclick {
+  0%   { transform: scale(1) translateZ(0); }
+  40%  { transform: scale(0.94) translateZ(0); box-shadow: 0 0 22px rgba(46,230,255,0.45) inset; }
+  100% { transform: scale(1) translateZ(0); }
+}
+
+/* ============ WORKOUT ENGINE ============ */
+.routine-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; border: 1px solid var(--line); background: var(--panel2); padding: 12px; margin-bottom: 8px; clip-path: polygon(8px 0,100% 0,100% calc(100% - 8px),calc(100% - 8px) 100%,0 100%,0 8px); }
+.ex-block { border: 1px solid var(--line); background: var(--panel2); padding: 10px 12px; margin-bottom: 10px; clip-path: polygon(8px 0,100% 0,100% calc(100% - 8px),calc(100% - 8px) 100%,0 100%,0 8px); }
+.attr-chip { font-family: var(--mono); font-size: 9px; letter-spacing: 1px; padding: 2px 7px; border: 1px solid var(--line); color: var(--dim); }
+.attr-chip.str { border-color: var(--red); color: #ff8a96; }
+.attr-chip.agi { border-color: var(--blue); color: var(--blue); }
+.attr-chip.vit { border-color: var(--green); color: var(--green); }
+.set-grid { display: grid; grid-template-columns: 30px 1fr 1fr 26px; gap: 6px; align-items: center; margin-top: 6px; }
+.set-grid input[type="number"] { padding: 8px; text-align: center; }
+.set-grid .x { background: none; border: none; color: var(--dim); cursor: pointer; font-size: 14px; }
+.set-check { appearance: none; -webkit-appearance: none; width: 24px; height: 24px; margin: 0 auto; border: 1px solid var(--blue); background: var(--bg2); cursor: pointer; display: grid; place-items: center; clip-path: polygon(5px 0,100% 0,100% calc(100% - 5px),calc(100% - 5px) 100%,0 100%,0 5px); transform: translateZ(0); }
+.set-check::after { content: "✓"; font-size: 13px; color: transparent; transition: color 0.12s; }
+.set-check:checked { background: var(--blue-soft); box-shadow: 0 0 10px rgba(46,230,255,0.35); }
+.set-check:checked::after { color: var(--blue); }
+/* smooth focus: color/glow transitions only — border width constant, zero layout shift */
+input, select, textarea { transition: border-color 0.12s ease, box-shadow 0.12s ease; }
+
+/* ============ SYSTEM LOG ============ */
+.syslog { font-family: var(--mono); font-size: 10.5px; line-height: 1.7; letter-spacing: 0.4px; height: 92px; overflow: hidden; display: flex; flex-direction: column; justify-content: flex-end; }
+.syslog .ln { color: var(--blue); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; animation: lnin 0.2s ease; transform: translateZ(0); }
+.syslog .ln:nth-last-child(2) { opacity: 0.6; }
+.syslog .ln:nth-last-child(3) { opacity: 0.4; }
+.syslog .ln:nth-last-child(4) { opacity: 0.25; }
+.syslog .ln:nth-last-child(5) { opacity: 0.14; }
+@keyframes lnin { from { opacity: 0; transform: translateY(5px) translateZ(0); } to { transform: translateZ(0); } }
+
+/* ============ TITLES + ACHIEVEMENTS ============ */
+.title-tag { font-family: var(--mono); font-size: 12px; color: var(--purple); text-shadow: 0 0 10px rgba(139,92,246,0.6); letter-spacing: 1px; }
+.quest-item.locked { opacity: 0.4; }
+
+/* ============ SYSTEM SHOP ============ */
+.shop-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.shop-card { border: 1px solid var(--line); background: var(--bg2); padding: 10px 6px; text-align: center; clip-path: polygon(6px 0,100% 0,100% calc(100% - 6px),calc(100% - 6px) 100%,0 100%,0 6px); }
+.shop-card.eq { border-color: var(--gold); box-shadow: 0 0 12px rgba(255,211,77,0.2); }
+.swatches { display: flex; justify-content: center; gap: 5px; }
+.swatches span { width: 14px; height: 14px; display: inline-block; clip-path: polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%); }
+
+/* ============ SETTINGS MODAL — SECTIONS ============ */
+#settingsDialog { max-height: 82vh; overflow-y: auto; }
+.seg-nav { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 14px; }
+.seg-nav button { font-family: var(--mono); font-size: 9px; letter-spacing: 1.5px; padding: 9px 4px; background: var(--bg2); border: 1px solid var(--line); color: var(--dim); cursor: pointer; clip-path: polygon(5px 0,100% 0,100% calc(100% - 5px),calc(100% - 5px) 100%,0 100%,0 5px); transition: color 0.12s, border-color 0.12s; }
+.seg-nav button.active { color: var(--blue); border-color: var(--blue); text-shadow: 0 0 8px rgba(46,230,255,0.5); }
+.set-sec { display: none; }
+.set-sec.active { display: block; animation: vin 0.18s ease; }
+.class-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.class-card { border: 1px solid var(--line); background: var(--bg2); padding: 12px 6px; text-align: center; cursor: pointer; clip-path: polygon(6px 0,100% 0,100% calc(100% - 6px),calc(100% - 6px) 100%,0 100%,0 6px); transition: border-color 0.12s, box-shadow 0.12s; }
+.class-card .ci { font-size: 18px; }
+.class-card .cn { font-family: var(--mono); font-size: 10px; letter-spacing: 1px; margin-top: 5px; }
+.class-card small { display: block; color: var(--dim); font-size: 9px; font-family: var(--mono); margin-top: 4px; line-height: 1.5; }
+.class-card.sel { border-color: var(--blue); box-shadow: 0 0 14px rgba(46,230,255,0.25); }
+.class-card.sel .cn { color: var(--blue); }
+
+/* ============ HALF-SIZE WIDGET ROW + HABIT RINGS ============ */
+.half-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.half-row .panel { margin-bottom: 14px; min-height: clamp(178px, 46vw, 236px); display: flex; flex-direction: column; }
+.tier-badge.mini { flex: 0 0 38px; height: 42px; }
+.tier-badge.mini span { font-size: 17px; }
+.core-head { display: flex; gap: 10px; align-items: center; margin-bottom: 8px; }
+.sm-name { font-size: 13px; font-weight: 700; letter-spacing: 0.5px; }
+.ring-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; flex: 1; place-items: center; }
+.ring-btn { background: none; border: none; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 2px; }
+.ring-wrap { position: relative; width: 46px; height: 46px; }
+.ring-wrap svg { width: 46px; height: 46px; transform: rotate(-90deg) translateZ(0); }
+.ring-ico { position: absolute; inset: 0; display: grid; place-items: center; font-size: 14px; }
+.ring-bg { fill: none; stroke: var(--line); stroke-width: 4; }
+.ring-fg { fill: none; stroke: var(--blue); stroke-width: 4; transition: stroke-dashoffset 0.35s ease; filter: drop-shadow(0 0 4px rgba(46,230,255,0.6)); }
+.ring-btn .rl { font-family: var(--mono); font-size: 8px; letter-spacing: 0.5px; color: var(--dim); }
+.ring-btn.done .rl { color: var(--blue); }
+
+/* ============ DASHBOARD SPLIT GRID ============ */
+.panel.core-xl { padding: 22px 18px; }
+.panel.core-xl .core-head { gap: 16px; margin-bottom: 14px; }
+.core-name { font-size: 22px; font-weight: 700; letter-spacing: 1px; }
+.panel.core-xl .xp-line { font-size: 11px; }
+.panel.core-xl .bar { height: 18px; }
+.split-grid { display: grid; grid-template-columns: 5fr 7fr; gap: 14px; align-items: stretch; }
+.split-grid .panel { margin-bottom: 14px; }
+.habit-col { display: flex; flex-direction: column; }
+.ring-col { display: flex; flex-direction: column; justify-content: space-around; flex: 1; gap: 6px; padding: 4px 0; }
+.ring-col .ring-btn { flex-direction: row; gap: 10px; width: 100%; justify-content: flex-start; }
+.ring-col .ring-btn .rl { font-size: 9px; letter-spacing: 1px; text-align: left; }
+.right-col { display: flex; flex-direction: column; }
+.right-col .panel.sq { flex: 1; display: flex; flex-direction: column; }
+.right-col .panel.sq:last-child { margin-bottom: 14px; }
+
+/* settings modal pop-in animation */
+/* ============ GATES (AUTH + ONBOARDING) ============ */
+/* dashboard workspace is hidden outright until a session is active */
+body.gated header, body.gated main, body.gated nav { visibility: hidden; }
+.gate { position: fixed; inset: 0; z-index: 300; display: none; place-items: center; padding: 20px; overflow-y: auto;
+  background: radial-gradient(900px 500px at 50% 0%, rgba(46,230,255,0.07), transparent 60%), var(--bg); }
+.gate.active { display: grid; animation: vin 0.3s ease; }
+.gate-box { width: 100%; max-width: 430px; margin: 0; }
+.guild-btn { display: flex; align-items: center; justify-content: center; gap: 10px; font-size: 12px; padding: 14px 12px; }
+.guild-btn .g-mark { display: inline-grid; place-items: center; width: 24px; height: 24px; background: var(--paper); color: var(--ink); font-weight: 800; font-family: var(--mono); clip-path: polygon(5px 0,100% 0,100% calc(100% - 5px),calc(100% - 5px) 100%,0 100%,0 5px); }
+.gate-divider { display: flex; align-items: center; gap: 10px; margin: 16px 0 4px; letter-spacing: 1.5px; }
+.gate-divider::before, .gate-divider::after { content: ""; flex: 1; height: 1px; background: var(--line); }
+
+/* tactile range slider */
+input[type="range"] { -webkit-appearance: none; appearance: none; clip-path: none; padding: 0; height: 30px; background: transparent; border: none; accent-color: var(--blue); width: 100%; }
+input[type="range"]:focus { box-shadow: none; outline: none; }
+input[type="range"]::-webkit-slider-runnable-track { height: 6px; background: var(--panel2); border: 1px solid var(--line); }
+input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; width: 18px; height: 18px; margin-top: -7px; background: var(--blue); box-shadow: 0 0 10px rgba(46,230,255,0.7); clip-path: polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%); cursor: pointer; }
+input[type="range"]::-moz-range-track { height: 6px; background: var(--panel2); border: 1px solid var(--line); }
+input[type="range"]::-moz-range-thumb { width: 18px; height: 18px; background: var(--blue); border: none; box-shadow: 0 0 10px rgba(46,230,255,0.7); cursor: pointer; }
+input[type="range"]:disabled::-webkit-slider-thumb { background: var(--dim); box-shadow: none; }
+
+dialog[open] { animation: dlgin 0.22s cubic-bezier(0.2, 0.9, 0.3, 1.15); }
+@keyframes dlgin {
+  from { opacity: 0; transform: scale(0.92) translateY(10px); }
+  to   { opacity: 1; transform: none; }
+}
+
+/* ================= RUSTIC GUILD OVERHAUL ================= */
+body { background:
+  repeating-linear-gradient(90deg, rgba(255,255,255,0.012) 0 2px, transparent 2px 7px),
+  repeating-linear-gradient(0deg, rgba(0,0,0,0.16) 0 1px, transparent 1px 90px),
+  radial-gradient(1100px 500px at 50% -10%, rgba(201,168,106,0.05), transparent 60%),
+  var(--bg); }
+.panel { background: var(--panel); }
+.panel::before { background: linear-gradient(90deg, transparent, rgba(201,168,106,0.4), transparent); }
+.panel.purple::before { background: linear-gradient(90deg, transparent, rgba(176,137,104,0.45), transparent); }
+
+/* retire neon glow — matte, engraved finish */
+header .logo b, .tier-badge span, nav button.active, .levelup .lu-box h1, .f-label, .f-label.purple, .title-tag, .seg-nav button.active, .p-label { text-shadow: none; }
+.tier-badge, .toast, nav button.ai-orb .orb, .shop-card.eq, .class-card.sel { box-shadow: none; }
+.bar > div { background: var(--blue); box-shadow: none; }
+.bar.gold > div { background: var(--gold); box-shadow: none; }
+.bar.red > div { background: var(--red); box-shadow: none; }
+.bar.green > div { background: var(--green); box-shadow: none; }
+.bar.purple > div { background: var(--purple); box-shadow: none; }
+input:focus, select:focus, textarea:focus { box-shadow: 0 0 0 1px var(--blue); }
+input[type="range"]::-webkit-slider-thumb { box-shadow: none; }
+.ring-fg { filter: none; }
+
+/* parchment quest cards + wax stamps */
+.quest-item { position: relative; overflow: hidden; background: var(--paper); border: 1px solid #d8d2c4; color: var(--ink); }
+.quest-item .q-name { color: var(--ink); }
+.quest-item .q-rewards { color: #6b6155; }
+.q-rewards b.xp { color: #7a5c1e; }
+.q-rewards b.gp { color: #8a6d1f; }
+.quest-item .q-attr { border-color: #b9b2a2; color: #6b6155; }
+.quest-item .q-check { border-color: var(--ink); background: transparent; }
+.quest-item.done { opacity: 1; }
+.quest-item.done .q-name { text-decoration: none; }
+.quest-item.done .q-check { color: var(--wax); border-color: var(--wax); background: rgba(155,44,44,0.08); }
+.quest-item.done::after { content: "VERIFIED"; position: absolute; top: 50%; left: 50%;
+  transform: translate(-50%, -50%) rotate(-12deg); font-family: var(--mono); font-weight: 800;
+  font-size: 19px; letter-spacing: 5px; color: rgba(155,44,44,0.5); border: 3px double rgba(155,44,44,0.5);
+  padding: 3px 16px; pointer-events: none; }
+.quest-item.locked { opacity: 0.55; }
+.quest-item.locked::after { content: none; }
+
+/* habit bounty cards (replace rings) */
+.habit-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.habit-card { position: relative; overflow: hidden; background: var(--paper); color: var(--ink);
+  border: 1px solid #d8d2c4; padding: 16px 8px; text-align: center; cursor: pointer;
+  clip-path: polygon(8px 0,100% 0,100% calc(100% - 8px),calc(100% - 8px) 100%,0 100%,0 8px); }
+.habit-card .hi { font-size: 20px; }
+.habit-card .hl { font-family: var(--mono); font-size: 10px; letter-spacing: 1.5px; margin-top: 6px; color: #5a5044; }
+.habit-card.done::after { content: "DONE"; position: absolute; top: 50%; left: 50%;
+  transform: translate(-50%, -50%) rotate(-12deg); font-family: var(--mono); font-weight: 800;
+  font-size: 15px; letter-spacing: 4px; color: rgba(155,44,44,0.55); border: 3px double rgba(155,44,44,0.55);
+  padding: 2px 10px; pointer-events: none; }
+
+/* guildmaster's ledger + wrought-iron tray */
+.ledger { background: var(--paper); color: var(--ink); font-family: var(--mono); font-size: 11.5px;
+  line-height: 1.75; padding: 12px; white-space: pre-wrap; border: 1px solid #d8d2c4;
+  clip-path: polygon(8px 0,100% 0,100% calc(100% - 8px),calc(100% - 8px) 100%,0 100%,0 8px); }
+.iron-tray { margin-top: 8px; padding: 8px; background: #101318; border: 2px solid #3a3f47;
+  box-shadow: inset 0 0 0 1px #23272e, inset 0 2px 8px rgba(0,0,0,0.6); }
+
+/* day timeline selector strip */
+.day-strip { display: flex; gap: 6px; margin-top: 12px; }
+.day-chip { flex: 1; text-align: center; padding: 7px 2px; cursor: pointer; font-family: var(--mono);
+  background: var(--bg2); border: 1px solid var(--line); color: var(--dim);
+  clip-path: polygon(5px 0,100% 0,100% calc(100% - 5px),calc(100% - 5px) 100%,0 100%,0 5px); }
+.day-chip .dw { font-size: 9px; letter-spacing: 1px; display: block; }
+.day-chip .dn { font-size: 12px; font-weight: 700; display: block; margin-top: 2px; }
+.day-chip .dd { display: block; width: 6px; height: 6px; margin: 4px auto 0; clip-path: polygon(50% 0,100% 50%,50% 100%,0 50%); background: var(--line); }
+.day-chip.part .dd { background: var(--gold); }
+.day-chip.full .dd { background: var(--green); }
+.day-chip.today { border-color: var(--blue); color: var(--text); background: var(--blue-soft); }
+
+/* journal collapse: mobile shows summary banner only */
+.journal-full { display: none; }
+.journal-mini { display: block; letter-spacing: 1px; }
+
+/* 3-column master board on desktop / laptop */
+@media (min-width: 1024px) {
+  main { max-width: 1380px; }
+  #view-status.active { display: grid; grid-template-columns: 1fr 2fr 1fr; gap: 16px; align-items: start;
+    grid-template-areas: "status status status" "journal board side"; }
+  .board-status { grid-area: status; }
+  .board-journal { grid-area: journal; }
+  .board-center { grid-area: board; }
+  .board-side { grid-area: side; }
+  .journal-full { display: block; }
+  .journal-mini { display: none; }
+}
+.debuff-tags { display: flex; flex-wrap: wrap; gap: 8px; }
+.debuff-tags button { font-family: var(--mono); font-size: 11px; letter-spacing: 1px; background: rgba(255,59,79,0.07); border: 1px solid rgba(255,59,79,0.45); color: #ff8a96; padding: 8px 13px; cursor: pointer; clip-path: polygon(6px 0,100% 0,100% calc(100% - 6px),calc(100% - 6px) 100%,0 100%,0 6px); }
+.log-line { display: flex; justify-content: space-between; align-items: center; padding: 9px 4px; border-bottom: 1px solid var(--line); font-size: 13px; }
+.log-line small { color: var(--dim); font-family: var(--mono); font-size: 10px; }
+.log-line .x { background: none; border: none; color: var(--dim); cursor: pointer; padding: 2px 6px; }
+
+/* ============ EXAM / ARCHIVES ============ */
+.exam-banner { border: 1px solid var(--gold); background: rgba(255,211,77,0.06); padding: 14px; margin-bottom: 14px; clip-path: polygon(10px 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 100%,0 10px); }
+video, .photo-grid img { width: 100%; background: #000; border: 1px solid var(--line); }
+.photo-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.photo-grid .ph { position: relative; aspect-ratio: 3/4; overflow: hidden; border: 1px solid var(--line); }
+.photo-grid img { width: 100%; height: 100%; object-fit: cover; }
+.photo-grid .ph small { position: absolute; bottom: 0; left: 0; right: 0; font-family: var(--mono); font-size: 9px; background: rgba(0,0,0,0.7); color: var(--blue); padding: 3px 5px; letter-spacing: 1px; }
+canvas.chart { width: 100%; height: 200px; }
+.toast { position: fixed; top: 16px; left: 50%; transform: translateX(-50%); z-index: 300; background: var(--bg2); border: 1px solid var(--blue); color: var(--blue); font-family: var(--mono); font-size: 11px; letter-spacing: 1.5px; padding: 10px 18px; clip-path: polygon(8px 0,100% 0,100% calc(100% - 8px),calc(100% - 8px) 100%,0 100%,0 8px); box-shadow: 0 0 24px rgba(46,230,255,0.35); animation: vin 0.2s ease; }
+.toast.gold { border-color: var(--gold); color: var(--gold); box-shadow: 0 0 24px rgba(255,211,77,0.3); }
+dialog { background: var(--panel2); border: 1px solid var(--line); color: var(--text); max-width: 420px; width: 92%; padding: 18px; }
+dialog::backdrop { background: rgba(0,0,0,0.7); }
+.levelup { position: fixed; inset: 0; z-index: 250; display: grid; place-items: center; background: rgba(7,9,16,0.88); }
+.levelup .lu-box { text-align: center; animation: vin 0.4s ease; }
+.levelup .lu-box h1 { font-family: var(--mono); font-size: 30px; letter-spacing: 6px; color: var(--blue); text-shadow: 0 0 30px rgba(46,230,255,0.9); }
+</style>
+</head>
+<body class="gated">
+
+<header>
+  <div class="logo">CALI<b>BER</b></div>
+  <div class="sys-time" id="sysTime"></div>
+  <button class="gear" onclick="openSettings()">⚙</button>
+</header>
+
+<main>
+  <!-- ========== STATUS ========== -->
+  <section id="view-status" class="view active">
+    <!-- TOP · full-width status strip: crest · date · currency -->
+    <div class="board-status panel core-xl">
+      <div class="p-label">Status Core</div>
+      <div class="core-head">
+        <div class="tier-badge"><span id="tierLetter">F</span></div>
+        <div style="flex:1">
+          <div class="flex-sb">
+            <span class="core-name" id="stName">OPERATOR</span>
+            <span class="sm mono dim"><span id="stripDate"></span> · LV.<span id="stLevel">1</span> · <b id="stGold" style="color:var(--gold)">0</b> G · <b id="stRep" style="color:var(--purple)">0</b> REP</span>
+          </div>
+          <div class="sm mono dim mt8" id="stTierName">TIER F — UNRANKED</div>
+        </div>
+      </div>
+      <div class="xp-line"><span>XP</span><span id="xpText">0 / 100</span></div>
+      <div class="bar"><div id="xpBar" style="width:0%"></div></div>
+      <div id="statusQuestSummary" class="mt8"></div>
+      <div class="day-strip" id="dayStrip"></div>
+    </div>
+
+    <!-- LEFT · Adventurer's Journal (character sheet) -->
+    <div class="board-journal">
+      <div class="panel">
+        <div class="p-label">Adventurer's Journal</div>
+        <div class="journal-mini xs mono dim" id="journalMini"></div>
+        <div class="journal-full">
+          <div class="xs mono dim mb8" id="activeTrack"></div>
+          <div class="attr-row"><span class="a-tag str">STR</span><div class="bar red"><div id="barSTR"></div></div><span class="a-val" id="valSTR">0</span></div>
+          <div class="attr-row"><span class="a-tag vit">VIT</span><div class="bar green"><div id="barVIT"></div></div><span class="a-val" id="valVIT">0</span></div>
+          <div class="attr-row"><span class="a-tag agi">AGI</span><div class="bar"><div id="barAGI"></div></div><span class="a-val" id="valAGI">0</span></div>
+          <div class="dim xs mono mt8" id="bodyMetrics"></div>
+        </div>
+      </div>
+      <div class="panel">
+        <div class="p-label">Guildmaster's Ledger</div>
+        <div id="coachMsg" class="ledger"></div>
+        <button class="btn purple sm mt8" onclick="refreshCoach(true)">↻ CONSULT THE GUILDMASTER</button>
+      </div>
+    </div>
+
+    <!-- CENTER · Bounty Board -->
+    <div class="board-center">
+      <div class="panel">
+        <div class="p-label">Bounty Board — Daily Habits</div>
+        <div class="habit-grid" id="habitRings"></div>
+        <div class="dim xs mono center mt8" id="habitClassTag"></div>
+      </div>
+      <div class="panel">
+        <div class="p-label">Workout Engine</div>
+        <div id="workoutEngine"></div>
+      </div>
+      <div id="examBanner"></div>
+    </div>
+
+    <!-- RIGHT · utility stack: Provision Logs over Progress Map -->
+    <div class="board-side">
+      <div class="panel">
+        <div class="p-label">Provision Logs</div>
+        <div id="logsSummary"></div>
+        <div class="iron-tray">
+          <input type="file" id="mealPhotoIn" accept="image/*" capture="environment" style="display:none" onchange="scanMealPhoto(this)">
+          <button class="btn sm" style="width:100%" onclick="document.getElementById('mealPhotoIn').click()">⚒ PLACE PROVISION — VISION ANALYSIS</button>
+        </div>
+        <div id="sysLog" class="syslog mt8" style="height:54px"></div>
+      </div>
+      <div class="panel">
+        <div class="p-label">Progress Map</div>
+        <canvas id="waveStrip" class="wave-strip" onclick="openAI()"></canvas>
+        <div class="dim xs mono center mt8">TAP THE MAP TO CONSULT THE SYSTEM</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== QUESTS ========== -->
+  <section id="view-quests" class="view">
+    <div class="panel">
+      <div class="p-label">Rank Quest Board — <span id="qDate"></span></div>
+      <div class="xp-line"><span>COMPLETION</span><span id="qPct">0%</span></div>
+      <div class="bar gold mb8"><div id="qBar" style="width:0%"></div></div>
+      <div id="questList"></div>
+      <div class="dim xs mono center mt8">⚠ BOARD REFRESHES AT 00:00 — INCOMPLETE BOARD TRIGGERS PUNISHMENT</div>
+    </div>
+    <div class="panel purple">
+      <div class="p-label purple">Weekly Quests</div>
+      <div id="weeklyList"></div>
+      <div class="dim xs mono center mt8">AUTO-TRACKED FROM YOUR LOGS · RESETS MONDAY 00:00</div>
+    </div>
+  </section>
+
+  <!-- ========== INVENTORY ========== -->
+  <section id="view-inventory" class="view">
+    <div class="panel">
+      <div class="p-label">Energy Tank — <span id="invDate"></span></div>
+      <div class="tank-grid">
+        <div class="tank-cell"><div class="t-val" id="tCal">0</div><div class="t-lbl">KCAL</div><div class="bar"><div id="tCalBar"></div></div></div>
+        <div class="tank-cell"><div class="t-val" id="tP">0</div><div class="t-lbl">PROTEIN</div><div class="bar red"><div id="tPBar"></div></div></div>
+        <div class="tank-cell"><div class="t-val" id="tC">0</div><div class="t-lbl">CARBS</div><div class="bar gold"><div id="tCBar"></div></div></div>
+        <div class="tank-cell"><div class="t-val" id="tF">0</div><div class="t-lbl">FATS</div><div class="bar purple"><div id="tFBar"></div></div></div>
+      </div>
+      <div class="dim xs mono center mt12" id="tankRemain"></div>
+    </div>
+
+    <div class="panel">
+      <div class="p-label">Meal Log — AI Macro Calculator</div>
+      <div id="mealSlots"></div>
+      <div class="dim xs mono center mt8">DESCRIBE THE MEAL IN PLAIN TEXT — THE SYSTEM ESTIMATES MACROS</div>
+    </div>
+
+    <div class="panel">
+      <div class="p-label red">Debuff Log</div>
+      <div class="debuff-tags" id="debuffTags"></div>
+      <div class="row mt12">
+        <input id="customDebuff" placeholder="Custom debuff tag">
+        <button class="btn red fix sm" onclick="addCustomDebuff()">+ Tag</button>
+      </div>
+      <div id="debuffLog" class="mt12"></div>
+    </div>
+  </section>
+
+  <!-- ========== ARCHIVES ========== -->
+  <section id="view-archives" class="view">
+    <div class="panel">
+      <div class="p-label">Weight Calibration</div>
+      <label class="f-label" for="wKg">Body Weight</label>
+      <div class="row">
+        <input id="wKg" type="number" step="0.1">
+        <select id="wUnit" class="fix" style="width:80px"><option>kg</option><option>lb</option></select>
+        <button class="btn fix sm" onclick="logWeight()">Log</button>
+      </div>
+      <div class="row">
+        <div><label class="f-label" for="wBf">Body Fat % — Optional</label><input id="wBf" type="number" step="0.1"></div>
+        <div><label class="f-label" for="wMm">Muscle KG — Optional</label><input id="wMm" type="number" step="0.1"></div>
+      </div>
+      <canvas id="weightChart" class="chart mt8"></canvas>
+      <div class="dim xs mono mt8" id="calibNote"></div>
+    </div>
+    <div class="panel">
+      <div class="p-label">Visual Archive — Weekly Proof</div>
+      <input type="file" id="photoIn" accept="image/*" capture="environment" style="display:none" onchange="savePhoto(this)">
+      <button class="btn wide purple" onclick="document.getElementById('photoIn').click()">+ Capture Progress Photo</button>
+      <div class="photo-grid mt12" id="photoGrid"></div>
+    </div>
+    <div class="panel">
+      <div class="p-label gold" style="color:var(--gold)">Proof Token Archive</div>
+      <div id="proofList"></div>
+    </div>
+    <div class="panel">
+      <div class="p-label">Habit Analytics</div>
+      <div class="stats-grid" style="grid-template-columns:1fr 1fr">
+        <div class="stat"><div class="num" id="consThis">0%</div><div class="lbl">Consistency this week</div></div>
+        <div class="stat"><div class="num" id="consLast">0%</div><div class="lbl">Last week</div></div>
+      </div>
+      <canvas id="habitCorrChart" class="chart"></canvas>
+      <div class="dim xs mono mt8 center">BARS: DAILY HABIT % (RIGHT AXIS) · LINE: WEIGHT KG (LEFT AXIS) · 14 DAYS</div>
+    </div>
+    <div class="panel purple">
+      <div class="p-label purple">Achievement Matrix</div>
+      <div id="achList"></div>
+      <div class="dim xs mono center mt8" id="achStats"></div>
+    </div>
+  </section>
+</main>
+
+<nav>
+  <button id="nav-status" class="active" onclick="showView('status')"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></svg>HOME</button>
+  <button id="nav-quests" onclick="showView('quests')"><svg viewBox="0 0 24 24"><path d="M9 11l3 3 8-8"/><path d="M20 12v7a1 1 0 01-1 1H5a1 1 0 01-1-1V5a1 1 0 011-1h11"/></svg>QUESTS</button>
+  <button class="ai-orb" id="nav-ai" onclick="openAI()"><span class="orb"><canvas id="waveOrb" width="72" height="72"></canvas></span>AI</button>
+  <button id="nav-inventory" onclick="showView('inventory')"><svg viewBox="0 0 24 24"><path d="M20.8 5.6a5 5 0 00-7.1 0L12 7.3l-1.7-1.7a5 5 0 00-7.1 7.1L12 21.4l8.8-8.7a5 5 0 000-7.1z"/></svg>HEALTH</button>
+  <button id="nav-archives" onclick="showView('archives')"><svg viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="M7 14l4-4 3 3 5-6"/></svg>PROGRESS</button>
+</nav>
+
+<!-- ========== AUTH GATE ========== -->
+<div id="authView" class="gate">
+  <div class="panel gate-box">
+    <div class="p-label">Guild Gate</div>
+    <div class="center" style="margin:12px 0 6px"><span class="mono" style="font-size:24px;letter-spacing:5px;font-weight:700">CALI<b style="color:var(--blue)">BER</b></span></div>
+    <div class="dim xs mono center" style="margin-bottom:18px">PRESENT YOUR SEAL TO ENTER</div>
+    <div id="authForm">
+      <div id="gsiButton" style="display:none;justify-content:center;margin-bottom:10px"></div>
+      <button class="btn wide guild-btn" onclick="guildGateOpen()">
+        <span class="g-mark">G</span> ENTER THE GUILD — SIGN IN WITH GOOGLE
+      </button>
+      <div class="xs mono center mt8" style="color:var(--red);min-height:14px" id="guildErr"></div>
+      <div class="gate-divider mono xs dim"><span>OR SIGN THE LEDGER BY EMAIL</span></div>
+      <label class="f-label" for="authEmail">Operator Email</label>
+      <div class="row"><input id="authEmail" type="email" autocomplete="email" onkeydown="if(event.key==='Enter')authSubmit()"></div>
+      <div class="xs mono" style="color:var(--red);min-height:14px" id="authErr"></div>
+      <button class="btn wide dim mt8" onclick="authSubmit()">SIGN THE LEDGER</button>
+      <div class="dim xs mono center mt12">EMAIL ENTRY IS STORED ON THIS DEVICE ONLY</div>
+    </div>
+    <div id="authBoot" style="display:none">
+      <div class="mono xs dim center" id="authBootLine">…</div>
+      <div class="bar mt12"><div id="authBootBar" style="width:0%"></div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ========== ONBOARDING — TRAJECTORY INIT ========== -->
+<div id="onboardingView" class="gate">
+  <div class="panel gate-box">
+    <div class="p-label purple">System Initialization — Trajectory</div>
+    <label class="f-label">Select Training Track</label>
+    <div class="class-grid" id="obClassGrid"></div>
+    <label class="f-label mt12" for="obSlider">Intensity Target Factor</label>
+    <input type="range" id="obSlider" oninput="obSliderUpdate()">
+    <div class="xs mono center mt8" id="obReadout" style="color:var(--blue)"></div>
+    <button class="btn wide purple mt12" onclick="obConfirm()">⬡ LOCK TRAJECTORY</button>
+  </div>
+</div>
+
+<!-- ========== PUNISHMENT SYSTEM ========== -->
+<div id="penaltyOverlay">
+  <div class="warn-hex">!</div>
+  <h1>PUNISHMENT SYSTEM</h1>
+  <p class="mono sm" style="color:#ff8a96">RANK QUEST BOARD INCOMPLETE AT 00:00.<br>ALL SYSTEMS LOCKED.</p>
+  <div class="pun-lock mono xs">HOME ✕ &nbsp; QUESTS ✕ &nbsp; AI ✕ &nbsp; HEALTH ✕ &nbsp; PROGRESS ✕</div>
+  <p class="dim sm mt12">PROTOCOL: hold one continuous <b style="color:var(--red)">4-MINUTE PLANK</b>.<br>
+  Position the device where the timer is visible. Breaking form resets the count.</p>
+  <div id="penaltyTimer">04:00</div>
+  <button class="btn red" id="penaltyBtn" onclick="penaltyAction()">INITIATE PLANK PROTOCOL</button>
+  <p class="dim xs mono mt12">TIMER MUST REACH 00:00 WITHOUT RESET · CLEARANCE GRANTS +10 XP</p>
+</div>
+
+<!-- ========== AI ========== -->
+<div id="aiOverlay">
+  <div id="aiHead">
+    <span class="mono xs" style="color:var(--purple);letter-spacing:3px">CALIBER SYSTEM // <span id="aiPersonaLabel">MONOTONE</span></span>
+    <button class="btn dim sm" onclick="closeAI()">✕ CLOSE</button>
+  </div>
+  <canvas id="aiWaveBig"></canvas>
+  <div class="persona-pick" id="personaPick"></div>
+  <div class="persona-pick" style="padding-top:0">
+    <button onclick="aiFeedMe()" style="border-color:var(--green);color:var(--green)">🍲 TAVERN KITCHEN</button>
+    <button onclick="aiAnalyze()" style="border-color:var(--red);color:#ff8a96">⚠ ANALYZE STATUS</button>
+  </div>
+  <div id="aiMsgs"></div>
+  <div id="aiInput">
+    <input id="aiText" placeholder="Transmit to System..." onkeydown="if(event.key==='Enter')aiSend()">
+    <button class="btn purple fix sm" onclick="aiSend()">SEND</button>
+  </div>
+</div>
+
+<!-- ========== EXAM DIALOG ========== -->
+<dialog id="examDialog">
+  <div class="p-label" style="color:var(--gold)">Promotion Exam</div>
+  <div id="examBody"></div>
+</dialog>
+
+<!-- ========== ROUTINE BUILDER ========== -->
+<dialog id="routineDialog">
+  <div class="p-label purple">Routine Builder</div>
+  <label class="f-label" for="rbName">Routine Name</label>
+  <div class="row"><input id="rbName"></div>
+  <label class="f-label" for="rbEx">Add Exercise</label>
+  <div class="row">
+    <input id="rbEx" placeholder="e.g., Bench Press" onkeydown="if(event.key==='Enter')addDraftExercise()">
+    <select id="rbAttr" class="fix" style="width:140px">
+      <option value="STR">STR — lifting</option>
+      <option value="AGI">AGI — cardio/speed</option>
+      <option value="VIT">VIT — core/stretch</option>
+    </select>
+    <button class="btn fix sm" onclick="addDraftExercise()">+ ADD</button>
+  </div>
+  <div id="rbList" class="mb8"></div>
+  <div class="row">
+    <button class="btn wide purple" onclick="saveRoutine()">SAVE ROUTINE</button>
+    <button class="btn dim fix sm" onclick="closeRoutineBuilder()">CANCEL</button>
+  </div>
+</dialog>
+
+<!-- ========== SETTINGS ========== -->
+<dialog id="settingsDialog">
+  <div class="p-label">System Config</div>
+  <div class="seg-nav" id="setNav">
+    <button class="active" onclick="showSettingsSection('profile', this)">PROFILE</button>
+    <button onclick="showSettingsSection('class', this)">CLASS</button>
+    <button onclick="showSettingsSection('prefs', this)">PREFS</button>
+    <button onclick="showSettingsSection('system', this)">SYSTEM</button>
+  </div>
+
+  <div class="set-sec active" id="sec-profile">
+    <label class="f-label" for="setName">Operator Name</label>
+    <div class="row"><input id="setName"></div>
+    <div class="dim xs mono mt8" id="profileMeta"></div>
+  </div>
+
+  <div class="set-sec" id="sec-class">
+    <label class="f-label">Training Class</label>
+    <div class="class-grid" id="classGrid"></div>
+    <div class="dim xs mono mt8" id="classNote"></div>
+    <label class="f-label" for="setIntensity">Intensity Target Factor</label>
+    <input type="range" id="setIntensity" oninput="setIntensityUpdate()">
+    <div class="dim xs mono" id="setIntensityNote"></div>
+    <label class="f-label" for="setCal">Target Calories</label>
+    <div class="row"><input id="setCal" type="number"></div>
+    <div class="row">
+      <div><label class="f-label" for="setP">Target Protein</label><input id="setP" type="number"></div>
+      <div><label class="f-label" for="setC">Target Carbs</label><input id="setC" type="number"></div>
+      <div><label class="f-label" for="setF">Target Fats</label><input id="setF" type="number"></div>
+    </div>
+  </div>
+
+  <div class="set-sec" id="sec-prefs">
+    <label class="f-label purple" for="setProvider">AI Core Provider</label>
+    <div class="row"><select id="setProvider" onchange="renderProviderFields()">
+      <option value="offline">Offline / Static</option>
+      <option value="anthropic">Anthropic Claude API</option>
+      <option value="groq">Free Groq Web API</option>
+    </select></div>
+    <div id="providerFields"></div>
+    <div class="p-label mt12" style="color:var(--gold)">System Shop — Aura Themes</div>
+    <div class="dim xs mono">GOLD BALANCE: <b id="shopGold" style="color:var(--gold)"></b></div>
+    <div class="shop-grid mt8" id="shopGrid"></div>
+  </div>
+
+  <div class="set-sec" id="sec-system">
+    <label class="f-label">Account / Data</label>
+    <div class="dim xs mono" id="sysMeta"></div>
+    <button class="btn wide mt12" onclick="exportData()">⬇ EXPORT DATA BACKUP (JSON)</button>
+    <button class="btn red wide mt8" onclick="fullReset()">⚠ FULL SYSTEM RESET</button>
+    <div class="dim xs mono center mt8">RESET WIPES ALL LOCAL DATA — EXPORT FIRST</div>
+    <div class="p-label red mt12">Admin Control Suite</div>
+    <div id="adminLock">
+      <label class="f-label" for="adminPassIn">Passcode</label>
+      <div class="row"><input id="adminPassIn" type="password"><button class="btn red fix sm" onclick="adminUnlock()">UNLOCK</button></div>
+      <div class="dim xs mono" id="adminHint"></div>
+    </div>
+    <div id="adminPanel" style="display:none">
+      <div class="row">
+        <button class="btn sm" onclick="adminCmd('xp')">+1000 XP</button>
+        <button class="btn gold sm" onclick="adminCmd('gold')">+500 G</button>
+        <button class="btn red sm" onclick="adminCmd('penalty')">CLEAR PUNISH</button>
+      </div>
+      <label class="f-label" for="adminLevel">Set Level</label>
+      <div class="row"><input id="adminLevel" type="number"><button class="btn fix sm" onclick="adminCmd('level')">APPLY</button></div>
+      <div class="row">
+        <button class="btn purple sm" onclick="adminCmd('titles')">ALL TITLES</button>
+        <button class="btn dim sm" onclick="adminCmd('onboard')">RESET ONBOARD</button>
+        <button class="btn dim sm" onclick="adminCmd('signout')">SIGN OUT</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="row mt12">
+    <button class="btn wide" onclick="saveSettings()">Save Config</button>
+    <button class="btn dim fix sm" onclick="document.getElementById('settingsDialog').close()">Close</button>
+  </div>
+</dialog>
+
+<script>
+"use strict";
+/* ================================================================
+   CALIBER SYSTEM — single-file client app
+   Storage: localStorage (state) + IndexedDB (photos / proof videos)
+   ================================================================ */
+
+// ---------------- STATE ----------------
+const KEY = "caliber_v2";
+const todayStr = () => new Date().toISOString().slice(0,10);
+function defaults() {
+  return {
+    profile: { name: "OPERATOR", level: 1, xp: 0, gold: 0, tier: "F", activeClass: null },
+    auth: { email: null },     // local credential gate — stored on-device only
+    intensity: null,           // % deficit/surplus chosen at onboarding
+    maintCal: null,            // maintenance anchor for intensity math
+    adminPass: null,           // admin suite passcode (set on first unlock)
+    attrs: { STR: 0, VIT: 0, AGI: 0 },
+    dailyBoard: null,      // {date, tier, quests:[{id,name,attr,xp,gold}]} — auto-generated per rank
+    weeklyClaims: {},      // weekKey -> [weekly quest ids already claimed]
+    habitLog: {},          // date -> [habit ids closed] — habit set derives from training class
+    questLog: {},          // date -> [questIds completed]
+    lastOpen: null,        // last date the app was opened
+    penalty: { active: false, since: null },
+    exams: [],             // {tier, date, proofId}
+    foods: [],             // {date, name, cal,p,c,f, tags[], time}
+    quickFoods: [
+      { name: "Protein shake", cal: 180, p: 30, c: 8, f: 3, tags: ["dairy"] },
+      { name: "Chicken & rice", cal: 550, p: 45, c: 60, f: 12, tags: [] },
+      { name: "Eggs x3", cal: 230, p: 19, c: 1, f: 16, tags: [] },
+      { name: "Greek yogurt", cal: 150, p: 15, c: 12, f: 4, tags: ["dairy"] }
+    ],
+    baseline: { cal: 2200, p: 160, c: 220, f: 70 },
+    goal: "maintain",
+    debuffs: [],           // {date, time, tag}
+    debuffTags: ["BLOATING","FATIGUE","BRAIN FOG","HEADACHE","SORENESS+","LOW MOOD"],
+    hub: {},               // legacy quick-log counts (kept for old saves)
+    routines: [],          // {id, name, exercises:[{name, attr}]}
+    workoutHistory: [],    // {date, routineName, setCount, volume, sets:[{exercise, attr, w, r}]}
+    activeWorkout: null,   // live session — persisted so a refresh never kills a workout
+    nextRoutineId: 1,
+    weights: [],           // {date, kg}
+    photos: [],            // {id, date}  (blob in IDB)
+    proofs: [],            // {id, date, tier} (blob in IDB)
+    stats: { totalWorkouts: 0, totalSets: 0, totalMeals: 0, cleanStreak: 0 },
+    achievements: { unlocked: [], title: null },
+    shop: { owned: ["standard"], equipped: "standard" },
+    ai: { persona: "monotone", provider: "offline", key: "", groqKey: "", groqModel: "llama-3.1-8b-instant", history: [] },
+    calibNote: ""
+  };
+}
+/* Deep merge: saved data always wins; defaults only fill keys that are
+   missing (e.g., new features added in an app update). Arrays and primitives
+   from saved state are kept wholesale — refreshing can never reset
+   gold/XP/quest logs back to baseline. */
+function isObj(v) { return v && typeof v === "object" && !Array.isArray(v); }
+function deepMerge(base, saved) {
+  const out = { ...base };
+  for (const k of Object.keys(saved)) {
+    out[k] = (isObj(base[k]) && isObj(saved[k])) ? deepMerge(base[k], saved[k]) : saved[k];
+  }
+  return out;
+}
+let S = load();
+function load() {
+  const raw = localStorage.getItem(KEY);   // check BEFORE building defaults
+  if (raw !== null) {
+    try {
+      const s = JSON.parse(raw);
+      if (s && s.profile) {
+        // migration: saves from before the provider field — an existing key means Anthropic was in use
+        if (s.ai && s.ai.key && !("provider" in s.ai)) s.ai.provider = "anthropic";
+        // migration: retire legacy default name
+        if (s.profile.name === "HUNTER") s.profile.name = "OPERATOR";
+        // migration: old goal keys -> training classes ("cut" becomes Shredding; bulk/maintain map 1:1)
+        if (s.goal === "cut") s.goal = "shred";
+        return deepMerge(defaults(), s);
+      }
+    } catch(e) { console.warn("CALIBER: corrupt save, starting fresh", e); }
+  }
+  return defaults();
+}
+/* Saves are synchronous (write-through) so an abrupt tab close can't lose
+   data; saveSoon() is a debounced variant for high-frequency inputs. */
+function save() { localStorage.setItem(KEY, JSON.stringify(S)); }
+let saveTimer = null;
+function saveSoon() { clearTimeout(saveTimer); saveTimer = setTimeout(save, 400); }
+// flush on tab hide/close as a final guarantee
+window.addEventListener("pagehide", save);
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") save(); });
+
+// ---------------- INDEXED-DB (media blobs) ----------------
+let idb = null;
+function idbOpen() {
+  return new Promise((res, rej) => {
+    const r = indexedDB.open("caliber_media", 1);
+    r.onupgradeneeded = () => r.result.createObjectStore("blobs");
+    r.onsuccess = () => { idb = r.result; res(idb); };
+    r.onerror = () => rej(r.error);
+  });
+}
+function idbPut(id, blob) {
+  return new Promise((res, rej) => {
+    const tx = idb.transaction("blobs", "readwrite");
+    tx.objectStore("blobs").put(blob, id);
+    tx.oncomplete = res; tx.onerror = () => rej(tx.error);
+  });
+}
+function idbGet(id) {
+  return new Promise((res, rej) => {
+    const rq = idb.transaction("blobs").objectStore("blobs").get(id);
+    rq.onsuccess = () => res(rq.result); rq.onerror = () => rej(rq.error);
+  });
+}
+function idbDel(id) {
+  return new Promise((res) => {
+    const tx = idb.transaction("blobs", "readwrite");
+    tx.objectStore("blobs").delete(id); tx.oncomplete = res;
+  });
+}
+
+// ---------------- HELPERS ----------------
+const $ = id => document.getElementById(id);
+function esc(t) { const d = document.createElement("div"); d.textContent = t; return d.innerHTML; }
+function fmtDate(d) { return new Date(d+"T12:00:00").toLocaleDateString(undefined,{month:"short",day:"numeric"}); }
+function toast(text, gold) {
+  const t = document.createElement("div");
+  t.className = "toast" + (gold ? " gold" : "");
+  t.textContent = text;
+  document.body.appendChild(t);
+  setTimeout(() => t.remove(), 2600);
+}
+
+// ---------------- SYSTEM LOG ----------------
+/* Global notification feed — every subsystem reports here.
+   Typewriter print, max 5 lines, older lines fade via CSS. */
+function logSystemMessage(text) {
+  const log = $("sysLog");
+  if (!log) return;
+  const ln = document.createElement("div");
+  ln.className = "ln";
+  log.appendChild(ln);
+  while (log.children.length > 5) log.removeChild(log.firstChild);
+  let i = 0;
+  const t = setInterval(() => {
+    i += 2;
+    ln.textContent = text.slice(0, i);
+    if (i >= text.length) clearInterval(t);
+  }, 14);
+}
+
+// ---------------- LEVELING / TIERS ----------------
+const TIERS = [
+  { t: "F", lv: 1,  name: "UNRANKED" },
+  { t: "E", lv: 5,  name: "INITIATE" },
+  { t: "D", lv: 12, name: "OPERATIVE" },
+  { t: "C", lv: 20, name: "ELITE" },
+  { t: "B", lv: 30, name: "VANGUARD" },
+  { t: "A", lv: 42, name: "APEX" },
+  { t: "S", lv: 55, name: "SOVEREIGN" }
+];
+const xpNeeded = lv => 100 + (lv - 1) * 25;
+function tierIndex(t) { return TIERS.findIndex(x => x.t === t); }
+function nextTier() { const i = tierIndex(S.profile.tier); return i < TIERS.length - 1 ? TIERS[i+1] : null; }
+function examAvailable() { const nt = nextTier(); return nt && S.profile.level >= nt.lv; }
+
+function gainXP(xp, gold, attr) {
+  S.profile.xp += xp;
+  S.profile.gold += gold || 0;
+  if (attr && S.attrs[attr] !== undefined) S.attrs[attr]++;
+  let leveled = false;
+  while (S.profile.xp >= xpNeeded(S.profile.level)) {
+    S.profile.xp -= xpNeeded(S.profile.level);
+    S.profile.level++;
+    leveled = true;
+  }
+  saveSoon(); // debounced — no layout-thrash from rapid taps; flushed on tab hide
+  if (leveled) { showLevelUp(); logSystemMessage(`[SYSTEM: LEVEL UP — LV.${S.profile.level} reached]`); }
+  renderStatus();
+}
+function loseXP(xp) {
+  S.profile.xp -= xp;
+  while (S.profile.xp < 0 && S.profile.level > 1) { S.profile.level--; S.profile.xp += xpNeeded(S.profile.level); }
+  if (S.profile.xp < 0) S.profile.xp = 0;
+  saveSoon(); renderStatus();
+}
+function showLevelUp() {
+  const el = document.createElement("div");
+  el.className = "levelup";
+  el.innerHTML = `<div class="lu-box"><h1>LEVEL UP</h1>
+    <p class="mono" style="color:var(--dim);letter-spacing:3px;margin-top:10px">LV. ${S.profile.level}</p>
+    ${examAvailable() ? '<p class="mono sm mt12" style="color:var(--gold)">⬡ PROMOTION EXAM UNLOCKED</p>' : ""}
+    <button class="btn mt12" onclick="this.closest('.levelup').remove()">ACKNOWLEDGE</button></div>`;
+  document.body.appendChild(el);
+}
+
+// ---------------- VIEWS ----------------
+function showView(name) {
+  document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
+  document.querySelectorAll("nav button[id]").forEach(b => b.classList.remove("active"));
+  $("view-" + name).classList.add("active");
+  const nb = $("nav-" + name); if (nb) nb.classList.add("active");
+  if (name === "status") renderStatus();
+  if (name === "quests") renderQuests();
+  if (name === "inventory") renderInventory();
+  if (name === "archives") renderArchives();
+}
+
+function renderStatus() {
+  const p = S.profile;
+  $("stName").innerHTML = esc(p.name.toUpperCase()) +
+    (S.achievements && S.achievements.title ? ` <span class="title-tag">[${esc(S.achievements.title)}]</span>` : "");
+  $("stLevel").textContent = p.level;
+  $("stGold").textContent = p.gold;
+  $("tierLetter").textContent = p.tier;
+  const ti = TIERS[tierIndex(p.tier)];
+  $("stTierName").textContent = `TIER ${p.tier} — ${ti.name}`;
+  const need = xpNeeded(p.level);
+  $("xpText").textContent = `${p.xp} / ${need}`;
+  $("xpBar").style.width = Math.min(100, p.xp / need * 100) + "%";
+  const maxAttr = Math.max(20, S.attrs.STR, S.attrs.VIT, S.attrs.AGI) * 1.2;
+  ["STR","VIT","AGI"].forEach(a => {
+    $("bar"+a).style.width = (S.attrs[a] / maxAttr * 100) + "%";
+    $("val"+a).textContent = S.attrs[a];
+  });
+  // exam banner
+  const nt = nextTier();
+  $("examBanner").innerHTML = examAvailable()
+    ? `<div class="exam-banner"><div class="mono xs" style="color:var(--gold);letter-spacing:2px">⬡ PROMOTION EXAM AVAILABLE</div>
+       <div class="sm mt8 dim">Tier ${S.profile.tier} → Tier ${nt.t} qualification trial is open.</div>
+       <button class="btn gold mt8" onclick="openExam()">ENTER EXAM</button></div>`
+    : (nt ? `<div class="panel" style="margin-bottom:14px"><div class="dim xs mono">NEXT PROMOTION: TIER ${nt.t} AT LV.${nt.lv} (CURRENT LV.${S.profile.level})</div></div>` : "");
+  // quest summary
+  const board = dailyQuests();
+  const done = Math.min((S.questLog[todayStr()] || []).length, board.length);
+  $("statusQuestSummary").innerHTML =
+    `<div class="flex-sb"><span class="sm">Rank ${S.profile.tier} board cleared</span><span class="mono" style="color:${done===board.length?"var(--green)":"var(--blue)"}">${done} / ${board.length}</span></div>
+     <div class="bar gold mt8"><div style="width:${board.length?done/board.length*100:0}%"></div></div>`;
+  renderHabits();
+  renderBodyMetrics();
+  renderLogsSummary();
+  renderJournal();
+  refreshCoach(false);
+  renderEngine();
+}
+function renderJournal() {
+  const sd = $("stripDate");
+  if (sd) sd.textContent = fmtDate(todayStr()).toUpperCase();
+  const cls = (CLASSES[S.goal] || CLASSES.maintain);
+  const at = $("activeTrack");
+  if (at) at.textContent = `ACTIVE TRACK: ${cls.name}${S.intensity ? " · " + S.intensity + "% " + ((INTENSITY[S.goal] || {}).word || "") : ""} · ${S.baseline.cal} KCAL/DAY`;
+  const jm = $("journalMini");
+  if (jm) {
+    const last = S.weights[S.weights.length - 1];
+    jm.textContent = `${cls.name} · STR ${S.attrs.STR} · VIT ${S.attrs.VIT} · AGI ${S.attrs.AGI}` + (last ? ` · ${last.kg} KG` : "");
+  }
+}
+function renderBodyMetrics() {
+  const el = $("bodyMetrics");
+  if (!el) return;
+  const last = S.weights[S.weights.length - 1];
+  const lastBf = [...S.weights].reverse().find(w => w.bf);
+  const lastMm = [...S.weights].reverse().find(w => w.mm);
+  el.textContent = last
+    ? `BODY: ${last.kg} KG${lastBf ? " · BF " + lastBf.bf + "%" : ""}${lastMm ? " · MUSCLE " + lastMm.mm + " KG" : ""} (${fmtDate(last.date).toUpperCase()})`
+    : "BODY: NO CALIBRATION DATA — LOG WEIGHT IN PROGRESS TAB";
+}
+function renderLogsSummary() {
+  const el = $("logsSummary");
+  if (!el) return;
+  const foods = todayFoods();
+  const kcal = foods.reduce((t, f) => t + f.cal, 0);
+  const lastW = S.workoutHistory[S.workoutHistory.length - 1];
+  el.innerHTML = `
+    <div class="log-line"><span>🍎 Food — ${foods.length} meal${foods.length===1?"":"s"} · ${kcal} kcal today</span><button class="btn dim sm" onclick="showView('inventory')">OPEN</button></div>
+    <div class="log-line"><span>🏋️ Last session — ${lastW ? esc(lastW.routineName) + " · " + lastW.setCount + " sets (" + fmtDate(lastW.date) + ")" : "none yet"}</span><button class="btn dim sm" onclick="showView('archives')">HISTORY</button></div>`;
+}
+
+// ---------------- WORKOUT ENGINE ----------------
+let routineDraft = [];
+function renderEngine() {
+  const el = $("workoutEngine");
+  if (!el) return;
+  if (S.activeWorkout) { renderLiveSession(el); return; }
+  const last = S.workoutHistory[S.workoutHistory.length - 1];
+  el.innerHTML = `
+    <button class="btn wide purple" onclick="openRoutineBuilder()">+ CREATE CUSTOM ROUTINE</button>
+    <div class="mt12">${S.routines.length ? S.routines.map(r => `
+      <div class="routine-row">
+        <div><strong style="font-size:14px">${esc(r.name)}</strong>
+          <div class="dim xs mono" style="margin-top:4px">${r.exercises.map(e => esc(e.name) + " [" + e.attr + "]").join(" · ")}</div></div>
+        <span style="flex:0 0 auto;display:flex;gap:6px">
+          <button class="btn sm" onclick="startRoutine(${r.id})">START</button>
+          <button class="btn dim sm" onclick="deleteRoutine(${r.id})">✕</button>
+        </span>
+      </div>`).join("") : `<div class="empty">NO ROUTINES — BUILD YOUR FIRST BLUEPRINT</div>`}</div>
+    ${last ? `<div class="dim xs mono center mt8">LAST SESSION: ${esc(last.routineName).toUpperCase()} — ${last.setCount} SETS · ${last.volume} VOLUME (${fmtDate(last.date).toUpperCase()})</div>` : ""}`;
+}
+
+// ----- builder -----
+function openRoutineBuilder() { routineDraft = []; $("rbName").value = ""; renderDraft(); $("routineDialog").showModal(); }
+function closeRoutineBuilder() { $("routineDialog").close(); }
+function addDraftExercise() {
+  const n = $("rbEx").value.trim();
+  if (!n) { toast("NAME THE EXERCISE"); return; }
+  routineDraft.push({ name: n, attr: $("rbAttr").value });
+  $("rbEx").value = "";
+  renderDraft();
+}
+function removeDraftEx(i) { routineDraft.splice(i,1); renderDraft(); }
+function renderDraft() {
+  $("rbList").innerHTML = routineDraft.map((e,i) =>
+    `<div class="log-line"><span>${esc(e.name)} <span class="attr-chip ${e.attr.toLowerCase()}">${e.attr}</span></span>
+     <button class="x" onclick="removeDraftEx(${i})">✕</button></div>`).join("");
+}
+function saveRoutine() {
+  const name = $("rbName").value.trim();
+  if (!name || !routineDraft.length) { toast("NAME + AT LEAST ONE EXERCISE REQUIRED"); return; }
+  S.routines.push({ id: S.nextRoutineId++, name, exercises: routineDraft });
+  routineDraft = [];
+  save(); closeRoutineBuilder(); renderEngine();
+  toast("ROUTINE SAVED");
+}
+function deleteRoutine(id) {
+  if (!confirm("Delete this routine blueprint?")) return;
+  S.routines = S.routines.filter(r => r.id !== id);
+  save(); renderEngine();
+}
+
+// ----- live session -----
+function startRoutine(id) {
+  const r = S.routines.find(x => x.id === id);
+  if (!r) return;
+  S.activeWorkout = {
+    routineId: r.id, routineName: r.name, date: todayStr(),
+    exercises: r.exercises.map(e => ({ name: e.name, attr: e.attr, sets: [{ w: "", r: "", done: false }] }))
+  };
+  save(); renderEngine();
+  toast("SESSION INITIATED: " + r.name.toUpperCase());
+}
+function renderLiveSession(el) {
+  const aw = S.activeWorkout;
+  el.innerHTML = `
+    <div class="mono xs" style="color:var(--gold);letter-spacing:2px">⬤ LIVE SESSION — ${esc(aw.routineName).toUpperCase()}</div>
+    <div class="mt8">${aw.exercises.map((e,ei) => `
+      <div class="ex-block">
+        <div class="flex-sb"><strong style="font-size:13px">${esc(e.name)}</strong>
+          <span style="display:flex;gap:6px;align-items:center"><span class="attr-chip ${e.attr.toLowerCase()}">${e.attr}</span>
+          <button class="btn dim sm" onclick="engAddSet(${ei})">[ + ] ADD SET</button></span></div>
+        <div class="set-grid" style="opacity:.55"><span class="xs mono center">✓</span><span class="xs mono center">WEIGHT</span><span class="xs mono center">REPS</span><span></span></div>
+        ${e.sets.map((s,si) => `
+        <div class="set-grid">
+          <input type="checkbox" class="set-check" ${s.done?"checked":""} onchange="engToggleSet(${ei},${si},this.checked)">
+          <input type="number" inputmode="decimal" value="${s.w}" oninput="engSetVal(${ei},${si},'w',this.value)">
+          <input type="number" inputmode="numeric" value="${s.r}" oninput="engSetVal(${ei},${si},'r',this.value)">
+          <button class="x" onclick="engDelSet(${ei},${si})">✕</button>
+        </div>`).join("")}
+      </div>`).join("")}</div>
+    <div class="row mt8">
+      <button class="btn gold wide" onclick="finishWorkout()">FINISH WORKOUT</button>
+      <button class="btn dim fix sm" onclick="abortWorkout()">ABORT</button>
+    </div>`;
+}
+function engAddSet(ei) {
+  const sets = S.activeWorkout.exercises[ei].sets;
+  const prev = sets[sets.length - 1];
+  sets.push({ w: prev ? prev.w : "", r: prev ? prev.r : "", done: false }); // prefill from last set
+  saveSoon(); renderEngine();
+}
+/* inputs write straight to state — no re-render per keystroke, so no focus loss or layout shift */
+function engSetVal(ei, si, field, val) { S.activeWorkout.exercises[ei].sets[si][field] = val; saveSoon(); }
+function engToggleSet(ei, si, checked) { S.activeWorkout.exercises[ei].sets[si].done = checked; saveSoon(); }
+function engDelSet(ei, si) {
+  S.activeWorkout.exercises[ei].sets.splice(si, 1);
+  saveSoon(); renderEngine();
+}
+function abortWorkout() {
+  if (!confirm("Abort session? No rewards will be issued.")) return;
+  S.activeWorkout = null; save(); renderEngine();
+}
+function finishWorkout() {
+  const aw = S.activeWorkout;
+  const done = [];
+  aw.exercises.forEach(e => e.sets.forEach(s => {
+    if (s.done) done.push({ exercise: e.name, attr: e.attr, w: +s.w || 0, r: +s.r || 0 });
+  }));
+  if (!done.length) { toast("CHECK OFF AT LEAST ONE SET"); return; }
+  const volume = done.reduce((t,s) => t + s.w * s.r, 0);
+  // +1 attribute point per 3 completed sets of that type
+  const byAttr = {};
+  done.forEach(s => byAttr[s.attr] = (byAttr[s.attr] || 0) + 1);
+  Object.entries(byAttr).forEach(([a, n]) => { S.attrs[a] += Math.floor(n / 3); });
+  S.workoutHistory.push({ date: todayStr(), routineName: aw.routineName, setCount: done.length, volume: Math.round(volume), sets: done });
+  S.stats.totalWorkouts++;
+  S.stats.totalSets += done.length;
+  S.activeWorkout = null;
+  save();
+  const gains = Object.entries(byAttr).map(([a, n]) => `${a} +${Math.floor(n / 3)}`).filter(s => !s.endsWith("+0")).join(", ");
+  logSystemMessage(`[WORKOUT: ${aw.routineName} complete. ${gains || "No attribute gains"} · +${done.length * 5} XP]`);
+  checkAchievements();
+  gainXP(done.length * 5, done.length * 2, null); // 5 XP + 2 G per completed set
+  checkWeekly();
+  renderEngine();
+  toast(`SESSION COMPLETE — ${done.length} SETS · +${done.length*5} XP · +${done.length*2} G`, true);
+}
+
+// ---------------- DAILY HABITS (class-driven rings) ----------------
+const HABIT_SETS = {
+  shred: [
+    { id: "deficit", icon: "📉", label: "DEFICIT" },
+    { id: "steps",   icon: "👟", label: "10K STEPS" },
+    { id: "water",   icon: "💧", label: "HYDRATION" },
+    { id: "protein", icon: "🥩", label: "PROTEIN" }
+  ],
+  bulk: [
+    { id: "surplus", icon: "🍚", label: "SURPLUS" },
+    { id: "protein", icon: "🥩", label: "PROTEIN" },
+    { id: "sleep",   icon: "😴", label: "8H SLEEP" },
+    { id: "train",   icon: "🏋️", label: "TRAINED" }
+  ],
+  maintain: [
+    { id: "water",   icon: "💧", label: "HYDRATION" },
+    { id: "steps",   icon: "👟", label: "STEPS" },
+    { id: "protein", icon: "🥩", label: "PROTEIN" },
+    { id: "sleep",   icon: "😴", label: "SLEEP" }
+  ]
+};
+function dailyHabitDefs() { return HABIT_SETS[S.goal] || HABIT_SETS.maintain; }
+function renderHabits() {
+  const el = $("habitRings");
+  if (!el) return;
+  const done = S.habitLog[todayStr()] || [];
+  el.innerHTML = dailyHabitDefs().map(h => {
+    const d = done.includes(h.id);
+    return `<div class="habit-card ${d ? "done" : ""}" onclick="toggleHabit('${h.id}')">
+      <div class="hi">${h.icon}</div><div class="hl">${h.label}</div>
+    </div>`;
+  }).join("");
+  $("habitClassTag").textContent = (CLASSES[S.goal] || CLASSES.maintain).name + " TRACK BOUNTIES";
+}
+function toggleHabit(id) {
+  const d = todayStr();
+  S.habitLog[d] = S.habitLog[d] || [];
+  const def = dailyHabitDefs().find(h => h.id === id);
+  const i = S.habitLog[d].indexOf(id);
+  if (i === -1) {
+    S.habitLog[d].push(id);
+    gainXP(5, 2, null);
+    logSystemMessage(`[HABIT: ${def ? def.label : id} ring closed. +5 XP]`);
+  } else {
+    S.habitLog[d].splice(i, 1);
+    loseXP(5);
+    S.profile.gold = Math.max(0, S.profile.gold - 2);
+  }
+  saveSoon(); renderHabits();
+}
+function habitPct(dateStr) {
+  const n = dailyHabitDefs().length;
+  return n ? Math.min(100, Math.round((S.habitLog[dateStr] || []).length / n * 100)) : 0;
+}
+
+// ---------------- RANK-BASED QUEST BOARD ----------------
+function weekKey(dateStr) {
+  const d = new Date(dateStr + "T12:00:00");
+  const day = (d.getDay() + 6) % 7; // Monday = 0
+  d.setDate(d.getDate() - day);
+  return d.toISOString().slice(0, 10);
+}
+/* Pre-written thematic boards per rank — demands scale F through S. */
+const QUEST_BOARDS = {
+  F: [
+    { name: "Hydration Protocol — 2L water", attr: "VIT", xp: 10, gold: 5 },
+    { name: "15-Min Active Walk", attr: "AGI", xp: 10, gold: 5 },
+    { name: "Sleep Cycle — 7h+ logged", attr: "VIT", xp: 10, gold: 5 }
+  ],
+  E: [
+    { name: "Hydration Protocol — 2.5L water", attr: "VIT", xp: 12, gold: 6 },
+    { name: "20-Min Cardio Session", attr: "AGI", xp: 15, gold: 8 },
+    { name: "Full-Body Stretch — 10 min", attr: "VIT", xp: 12, gold: 6 },
+    { name: "Training Session — any routine", attr: "STR", xp: 20, gold: 10 }
+  ],
+  D: [
+    { name: "Hydration Protocol — 3L water", attr: "VIT", xp: 15, gold: 8 },
+    { name: "30-Min Cardio Session", attr: "AGI", xp: 20, gold: 10 },
+    { name: "Strength Session — 10+ sets", attr: "STR", xp: 25, gold: 12 },
+    { name: "Core Circuit — 10 min", attr: "VIT", xp: 15, gold: 8 }
+  ],
+  C: [
+    { name: "Hydration Protocol — 3L water", attr: "VIT", xp: 15, gold: 8 },
+    { name: "5K Run or 40-Min Cardio", attr: "AGI", xp: 30, gold: 15 },
+    { name: "Heavy Strength Session — 15+ sets", attr: "STR", xp: 30, gold: 15 },
+    { name: "Mobility Work — 15 min", attr: "VIT", xp: 15, gold: 8 }
+  ],
+  B: [
+    { name: "Hydration Protocol — 3.5L water", attr: "VIT", xp: 18, gold: 10 },
+    { name: "5-Mile Run or 30-Min HIIT", attr: "AGI", xp: 35, gold: 18 },
+    { name: "Heavy Compound Session — 18+ sets", attr: "STR", xp: 35, gold: 18 },
+    { name: "Core + Posture Work — 20 min", attr: "VIT", xp: 20, gold: 10 }
+  ],
+  A: [
+    { name: "Hydration Protocol — 4L water", attr: "VIT", xp: 20, gold: 12 },
+    { name: "5-Mile Agility Run", attr: "AGI", xp: 45, gold: 22 },
+    { name: "Heavy Strength Session — 20+ sets", attr: "STR", xp: 45, gold: 22 },
+    { name: "Recovery Protocol — stretch + 7.5h sleep", attr: "VIT", xp: 25, gold: 12 }
+  ],
+  S: [
+    { name: "Hydration Protocol — 4L + electrolytes", attr: "VIT", xp: 25, gold: 15 },
+    { name: "10K Conditioning Run", attr: "AGI", xp: 55, gold: 28 },
+    { name: "Max-Effort Strength Block — 25+ sets", attr: "STR", xp: 55, gold: 28 },
+    { name: "Iron Discipline — zero sugar + 8h sleep", attr: "VIT", xp: 30, gold: 15 }
+  ]
+};
+function ensureDailyBoard() {
+  const today = todayStr();
+  if (!S.dailyBoard || S.dailyBoard.date !== today) {
+    const pool = QUEST_BOARDS[S.profile.tier] || QUEST_BOARDS.F;
+    S.dailyBoard = { date: today, tier: S.profile.tier, quests: pool.map((q, i) => ({ id: i + 1, ...q })) };
+    save();
+  }
+  return S.dailyBoard;
+}
+function dailyQuests() { return ensureDailyBoard().quests; }
+function scheduleMidnight() {
+  const now = new Date();
+  const next = new Date(now);
+  next.setHours(24, 0, 1, 0); // 00:00:01 next day
+  setTimeout(() => {
+    checkPenalty();       // judge the day that just ended
+    ensureDailyBoard();   // wipe the old board, issue fresh rank-based quests
+    renderQuests(); renderStatus();
+    scheduleMidnight();
+  }, next - now);
+}
+
+// ---------------- WEEKLY QUESTS (auto-tracked) ----------------
+const WEEKLY_QUESTS = [
+  { id: "w1", name: "Complete 15 total workout sets", target: 15, xp: 150, gold: 75,
+    progress: wk => S.workoutHistory.filter(h => weekKey(h.date) === wk).reduce((t, h) => t + h.setCount, 0) },
+  { id: "w2", name: "Log 21 total meals", target: 21, xp: 120, gold: 60,
+    progress: wk => S.foods.filter(f => weekKey(f.date) === wk).length },
+  { id: "w3", name: "Log weight baseline", target: 1, xp: 80, gold: 40,
+    progress: wk => S.weights.filter(w => weekKey(w.date) === wk).length }
+];
+function checkWeekly() {
+  const wk = weekKey(todayStr());
+  S.weeklyClaims[wk] = S.weeklyClaims[wk] || [];
+  WEEKLY_QUESTS.forEach(q => {
+    if (!S.weeklyClaims[wk].includes(q.id) && q.progress(wk) >= q.target) {
+      S.weeklyClaims[wk].push(q.id);
+      gainXP(q.xp, q.gold, null);
+      toast(`WEEKLY QUEST CLEARED — +${q.xp} XP · +${q.gold} G`, true);
+      logSystemMessage(`[SYSTEM: Weekly quest '${q.name}' cleared. +${q.xp} XP / +${q.gold} Gold]`);
+    }
+  });
+  save();
+}
+function renderWeekly() {
+  const wk = weekKey(todayStr());
+  const claimed = S.weeklyClaims[wk] || [];
+  $("weeklyList").innerHTML = WEEKLY_QUESTS.map(q => {
+    const p = Math.min(q.target, q.progress(wk));
+    const cleared = claimed.includes(q.id);
+    return `<div class="quest-item ${cleared ? "done" : ""}">
+      <div class="q-body"><div class="q-name">${q.name}</div>
+        <div class="q-rewards"><b class="xp">+${q.xp} XP</b> · <b class="gp">+${q.gold} G</b> · ${p}/${q.target}</div>
+        <div class="bar purple mt8" style="height:8px"><div style="width:${p / q.target * 100}%"></div></div></div>
+      ${cleared ? '<span class="q-attr" style="color:var(--green);border-color:var(--green)">CLEARED</span>' : ""}
+    </div>`;
+  }).join("");
+}
+
+// ---------------- QUESTS ----------------
+function renderQuests() {
+  if (!$("view-quests").classList.contains("active")) return; // lazy
+  const board = dailyQuests();
+  $("qDate").textContent = `RANK ${S.profile.tier} — ` + fmtDate(todayStr()).toUpperCase();
+  const doneIds = S.questLog[todayStr()] || [];
+  const pct = board.length ? Math.round(Math.min(doneIds.length, board.length) / board.length * 100) : 0;
+  $("qPct").textContent = pct + "%";
+  $("qBar").style.width = pct + "%";
+  $("questList").innerHTML = board.map(q => {
+    const done = doneIds.includes(q.id);
+    return `<div class="quest-item ${done?"done":""}">
+      <div class="q-check" onclick="toggleQuest(${q.id})">✓</div>
+      <div class="q-body"><div class="q-name">${esc(q.name)}</div>
+        <div class="q-rewards"><b class="xp">+${q.xp} XP</b> · <b class="gp">+${q.gold} G</b></div></div>
+      ${q.attr ? `<span class="q-attr">${q.attr}</span>` : ""}
+    </div>`;
+  }).join("");
+  renderWeekly();
+}
+function toggleQuest(id) {
+  const d = todayStr();
+  S.questLog[d] = S.questLog[d] || [];
+  const q = dailyQuests().find(x => x.id === id);
+  if (!q) return;
+  const i = S.questLog[d].indexOf(id);
+  if (i === -1) {
+    S.questLog[d].push(id);
+    gainXP(q.xp, q.gold, q.attr);
+    toast(`+${q.xp} XP · +${q.gold} G`, true);
+    logSystemMessage(`[SYSTEM: Quest '${q.name}' cleared. +${q.xp} XP / +${q.gold} Gold]`);
+    if (S.questLog[d].length === S.dailyBoard.quests.length) toast("DAILY BOARD CLEARED — PUNISHMENT AVERTED");
+  } else {
+    S.questLog[d].splice(i, 1);
+    loseXP(q.xp);
+    S.profile.gold = Math.max(0, S.profile.gold - q.gold);
+    if (q.attr) S.attrs[q.attr] = Math.max(0, S.attrs[q.attr] - 1);
+    logSystemMessage(`[SYSTEM: Quest '${q.name}' reverted — rewards rescinded]`);
+  }
+  saveSoon(); renderQuests(); renderStatus();
+}
+
+// ---------------- PENALTY SYSTEM ----------------
+function checkPenalty() {
+  const today = todayStr();
+  // judge the previous day's rank board (still in storage until ensureDailyBoard replaces it)
+  if (S.lastOpen && S.lastOpen < today && S.dailyBoard && S.dailyBoard.date === S.lastOpen && S.dailyBoard.quests.length) {
+    const doneThen = (S.questLog[S.lastOpen] || []).length;
+    if (doneThen < S.dailyBoard.quests.length && !S.penalty.active) {
+      S.penalty = { active: true, since: S.lastOpen };
+      S.stats.cleanStreak = 0;
+      logSystemMessage("[WARNING: Punishment Protocol initiated. System locked.]");
+    } else if (doneThen >= S.dailyBoard.quests.length) {
+      S.stats.cleanStreak++;
+      logSystemMessage(`[SYSTEM: Clean day verified. Streak ${S.stats.cleanStreak}D]`);
+    }
+  }
+  S.lastOpen = today;
+  save();
+  if (S.penalty.active) {
+    $("penaltyOverlay").classList.add("active");
+    document.body.style.overflow = "hidden";
+  }
+}
+let penaltyInterval = null, penaltyLeft = 240;
+function penaltyAction() {
+  const btn = $("penaltyBtn");
+  if (penaltyInterval) { // reset
+    clearInterval(penaltyInterval); penaltyInterval = null;
+    penaltyLeft = 240; $("penaltyTimer").textContent = "04:00";
+    btn.textContent = "INITIATE PLANK PROTOCOL";
+    return;
+  }
+  btn.textContent = "ABORT (RESETS TIMER)";
+  penaltyInterval = setInterval(() => {
+    penaltyLeft--;
+    const m = String(Math.floor(penaltyLeft/60)).padStart(2,"0"), s = String(penaltyLeft%60).padStart(2,"0");
+    $("penaltyTimer").textContent = `${m}:${s}`;
+    if (penaltyLeft <= 0) {
+      clearInterval(penaltyInterval); penaltyInterval = null;
+      S.penalty = { active: false, since: null };
+      save();
+      $("penaltyOverlay").classList.remove("active");
+      document.body.style.overflow = "";
+      penaltyLeft = 240; $("penaltyTimer").textContent = "04:00";
+      $("penaltyBtn").textContent = "INITIATE PLANK PROTOCOL";
+      gainXP(10, 0, "VIT");
+      toast("PUNISHMENT CLEARED — SYSTEM ACCESS RESTORED");
+      logSystemMessage("[SYSTEM: Punishment cleared. Access restored. +10 XP]");
+    }
+  }, 1000);
+}
+
+// ---------------- SETTINGS ----------------
+const GROQ_MODELS = ["llama-3.1-8b-instant", "llama-3.3-70b-versatile", "gemma2-9b-it"];
+function renderProviderFields() {
+  const p = $("setProvider").value;
+  const el = $("providerFields");
+  if (p === "anthropic") {
+    el.innerHTML = `
+      <label class="f-label purple" for="setKey">Anthropic API Key — Stays On Device</label>
+      <div class="row"><input id="setKey" type="password"></div>`;
+    $("setKey").value = S.ai.key || "";
+  } else if (p === "groq") {
+    el.innerHTML = `
+      <label class="f-label purple" for="setGroqKey">Groq API Key — Stays On Device</label>
+      <div class="row"><input id="setGroqKey" type="password"></div>
+      <label class="f-label purple" for="setGroqModel">Groq Model</label>
+      <div class="row"><select id="setGroqModel">${GROQ_MODELS.map(m =>
+        `<option ${m === (S.ai.groqModel || GROQ_MODELS[0]) ? "selected" : ""}>${m}</option>`).join("")}</select></div>`;
+    $("setGroqKey").value = S.ai.groqKey || "";
+  } else {
+    el.innerHTML = `<div class="dim xs mono" style="margin:6px 0 2px">LOCAL CORE ONLY — NO DATA LEAVES THIS DEVICE</div>`;
+  }
+}
+// ---------------- TRAINING CLASSES ----------------
+const CLASSES = {
+  shred:    { name: "SHREDDING",   icon: "🔥", desc: "Fat loss<br>−0.4 kg/wk", target: -0.4 },
+  bulk:     { name: "BULKING",     icon: "🧱", desc: "Muscle gain<br>+0.25 kg/wk", target: 0.25 },
+  maintain: { name: "MAINTAINING", icon: "⚖", desc: "Recomp<br>hold weight", target: 0 }
+};
+let selClass = "maintain";
+function renderClassGrid() {
+  $("classGrid").innerHTML = Object.entries(CLASSES).map(([k, c]) => `
+    <div class="class-card ${k === selClass ? "sel" : ""}" onclick="selectClass('${k}')">
+      <div class="ci">${c.icon}</div><div class="cn">${c.name}</div><small>${c.desc}</small>
+    </div>`).join("");
+  $("classNote").textContent = "AUTO-CALIBRATION STEERS YOUR CALORIE BASELINE TOWARD THE " + CLASSES[selClass].name + " TRAJECTORY.";
+}
+function selectClass(k) { selClass = k; renderClassGrid(); syncSettingsIntensity(); }
+function showSettingsSection(key, btn) {
+  document.querySelectorAll(".set-sec").forEach(s => s.classList.remove("active"));
+  document.querySelectorAll("#setNav button").forEach(b => b.classList.remove("active"));
+  $("sec-" + key).classList.add("active");
+  if (btn) btn.classList.add("active");
+}
+function exportData() {
+  const blob = new Blob([JSON.stringify(S, null, 2)], { type: "application/json" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "caliber_backup_" + todayStr() + ".json";
+  a.click();
+  logSystemMessage("[SYSTEM: Data backup exported]");
+  toast("BACKUP EXPORTED");
+}
+function fullReset() {
+  if (!confirm("FULL RESET: wipe all Caliber data on this device?")) return;
+  if (!confirm("Final confirmation — this cannot be undone.")) return;
+  localStorage.removeItem(KEY);
+  try { location.reload(); } catch (e) {}
+}
+// ---------------- GUILD GATE — GOOGLE (GIS) + NETLIFY + LEDGER ----------------
+/* NATIVE GOOGLE LOGIN (Google Identity Services).
+   Setup: Google Cloud Console → Credentials → Create OAuth Client ID (Web app)
+   → add your site origins (e.g. https://YOURNAME.github.io and your netlify.app URL)
+   → paste the client ID between the quotes below. Until then, the gate falls back
+   to Netlify Identity (when hosted on Netlify) or the on-device email ledger. */
+const GOOGLE_CLIENT_ID = window.CALIBER_GOOGLE_CLIENT_ID || "";
+
+function bindGuildUser(user, provider) {
+  if (!user) return;
+  S.auth.email = (user.email || "").toLowerCase();
+  S.auth.provider = provider || "netlify";
+  const dn = user.user_metadata && user.user_metadata.full_name;
+  if (dn) {
+    S.auth.name = dn;
+    if (S.profile.name === "OPERATOR") S.profile.name = dn; // adopt display name if unset
+  }
+  save();
+  routeGate();
+  renderStatus();
+  logSystemMessage(`[GUILD GATE: Seal verified — ${dn || S.auth.email} admitted]`);
+}
+
+// ----- native Google popup button -----
+function initGoogleGate() {
+  const host = $("gsiButton");
+  if (!host) return;
+  if (GOOGLE_CLIENT_ID && window.google && google.accounts && google.accounts.id) {
+    if (!host.dataset.ready) {
+      google.accounts.id.initialize({ client_id: GOOGLE_CLIENT_ID, callback: onGoogleCred });
+      google.accounts.id.renderButton(host, { theme: "filled_black", size: "large", text: "signin_with", shape: "rectangular", width: 280 });
+      host.dataset.ready = "1";
+    }
+    host.style.display = "flex";
+    const gb = document.querySelector(".guild-btn");
+    if (gb) gb.style.display = "none"; // native button replaces the custom one
+  } else {
+    host.style.display = "none";
+  }
+}
+function onGoogleCred(resp) {
+  try {
+    // decode the ID token payload (base64url) — name + email live here
+    const payload = JSON.parse(atob(resp.credential.split(".")[1].replace(/-/g, "+").replace(/_/g, "/")));
+    bindGuildUser({ email: payload.email, user_metadata: { full_name: payload.name } }, "google");
+  } catch (e) {
+    $("guildErr").textContent = "GOOGLE SEAL REJECTED — TRY THE LEDGER BELOW";
+  }
+}
+window.addEventListener("load", initGoogleGate); // GIS script loads async
+
+// ----- custom button: Netlify path / fallback note -----
+function guildGateOpen() {
+  if (window.netlifyIdentity) {
+    netlifyIdentity.open("login");
+  } else {
+    $("guildErr").textContent = "IDENTITY SERVICE UNAVAILABLE ON THIS HOST — SIGN THE LEDGER BELOW";
+  }
+}
+if (window.netlifyIdentity) {
+  netlifyIdentity.on("init", user => { if (user) bindGuildUser(user, "netlify"); });
+  netlifyIdentity.on("login", user => { bindGuildUser(user, "netlify"); netlifyIdentity.close(); });
+  netlifyIdentity.on("logout", () => {
+    S.auth.email = null;
+    S.auth.provider = null;
+    save();
+    routeGate();
+    logSystemMessage("[GUILD GATE: Operator departed — gate sealed]");
+  });
+  // explicit APIUrl so external OAuth providers (Google) resolve against the deployed site
+  netlifyIdentity.init({
+    APIUrl: "https://calibur.netlify.app/.netlify/identity"
+  });
+}
+
+// ---------------- AUTH GATE + ONBOARDING ----------------
+function routeGate() {
+  const authed = !!(S.auth && S.auth.email);
+  const onboarded = S.profile.activeClass != null;
+  $("authView").classList.toggle("active", !authed);
+  $("onboardingView").classList.toggle("active", authed && !onboarded);
+  document.body.classList.toggle("gated", !authed); // workspace stays hidden without a session
+  if (!authed) initGoogleGate();
+  if (authed && !onboarded) obInit();
+}
+function authSubmit() {
+  const v = $("authEmail").value.trim().toLowerCase();
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v)) {
+    $("authErr").textContent = "INVALID CREDENTIAL FORMAT — CHECK EMAIL";
+    return;
+  }
+  $("authErr").textContent = "";
+  S.auth.email = v;
+  save();
+  // boot / loading sequence
+  $("authForm").style.display = "none";
+  $("authBoot").style.display = "block";
+  const lines = ["VERIFYING CREDENTIAL…", "BINDING OPERATOR PROFILE…", "LOADING SYSTEM MODULES…", "ACCESS GRANTED"];
+  let i = 0;
+  const iv = setInterval(() => {
+    $("authBootLine").textContent = lines[i];
+    $("authBootBar").style.width = ((i + 1) / lines.length * 100) + "%";
+    i++;
+    if (i >= lines.length) {
+      clearInterval(iv);
+      setTimeout(() => {
+        $("authForm").style.display = "";
+        $("authBoot").style.display = "none";
+        $("authBootBar").style.width = "0%";
+        routeGate();
+        logSystemMessage(`[AUTH: Operator credential bound — ${v}]`);
+      }, 450);
+    }
+  }, 420);
+}
+
+// ----- intensity target factor -----
+const INTENSITY = {
+  shred:    { min: 10, max: 30, step: 5, dir: -1, word: "DEFICIT",
+              labels: { 10: "EASY", 15: "STEADY", 20: "MODERATE", 25: "HARD", 30: "EXTREME" } },
+  bulk:     { min: 5, max: 20, step: 5, dir: 1, word: "SURPLUS",
+              labels: { 5: "LEAN", 10: "STANDARD", 15: "STRONG", 20: "AGGRESSIVE" } },
+  maintain: { min: 0, max: 0, step: 5, dir: 0, word: "EQUILIBRIUM", labels: { 0: "LOCKED" } }
+};
+function intensityTarget(cls, pct) {
+  const maint = S.maintCal || S.baseline.cal || 2200;
+  const conf = INTENSITY[cls] || INTENSITY.maintain;
+  return Math.max(1200, Math.round(maint * (1 + conf.dir * pct / 100)));
+}
+function applyIntensityMacros(cal) {
+  S.baseline.cal = cal;
+  const rest = Math.max(0, cal - S.baseline.p * 4); // protein held, carbs/fat absorb
+  S.baseline.c = Math.max(50, Math.round(rest * 0.55 / 4));
+  S.baseline.f = Math.max(30, Math.round(rest * 0.45 / 9));
+}
+
+// ----- onboarding modal -----
+let obClass = "shred";
+function obInit() {
+  obClass = CLASSES[S.goal] ? S.goal : "shred";
+  renderObClasses();
+  obSyncSlider();
+}
+function renderObClasses() {
+  $("obClassGrid").innerHTML = Object.entries(CLASSES).map(([k, c]) => `
+    <div class="class-card ${k === obClass ? "sel" : ""}" onclick="obSelect('${k}')">
+      <div class="ci">${c.icon}</div><div class="cn">${c.name}</div><small>${c.desc}</small>
+    </div>`).join("");
+}
+function obSelect(k) { obClass = k; renderObClasses(); obSyncSlider(); }
+function obSyncSlider() {
+  const conf = INTENSITY[obClass];
+  const sl = $("obSlider");
+  sl.min = conf.min; sl.max = conf.max; sl.step = conf.step;
+  sl.disabled = obClass === "maintain";
+  const def = obClass === "shred" ? 20 : obClass === "bulk" ? 10 : 0;
+  const cur = typeof S.intensity === "number" && S.goal === obClass ? S.intensity : def;
+  sl.value = Math.min(Math.max(cur, conf.min), conf.max);
+  obSliderUpdate();
+}
+function obSliderUpdate() {
+  const conf = INTENSITY[obClass];
+  const v = obClass === "maintain" ? 0 : +$("obSlider").value;
+  $("obReadout").innerHTML = obClass === "maintain"
+    ? `EQUILIBRIUM LOCKED · 0% · TARGET ≈ <b>${intensityTarget(obClass, 0)}</b> KCAL/DAY`
+    : `${v}% ${conf.word} — ${conf.labels[v] || ""} · TARGET ≈ <b>${intensityTarget(obClass, v)}</b> KCAL/DAY`;
+}
+function obConfirm() {
+  const v = obClass === "maintain" ? 0 : +$("obSlider").value;
+  S.maintCal = S.maintCal || S.baseline.cal || 2200;
+  S.goal = obClass;
+  S.profile.activeClass = obClass;
+  S.intensity = v;
+  applyIntensityMacros(intensityTarget(obClass, v));
+  save();
+  routeGate();
+  renderStatus();
+  logSystemMessage(`[INIT: ${CLASSES[obClass].name} trajectory locked · ${v}% ${INTENSITY[obClass].word} · ${S.baseline.cal} kcal/day]`);
+  toast("TRAJECTORY LOCKED — " + CLASSES[obClass].name, true);
+}
+
+// ----- settings-side intensity slider -----
+function syncSettingsIntensity() {
+  const sl = $("setIntensity");
+  if (!sl) return;
+  const conf = INTENSITY[selClass] || INTENSITY.maintain;
+  sl.min = conf.min; sl.max = conf.max; sl.step = conf.step;
+  sl.disabled = selClass === "maintain";
+  const def = selClass === "shred" ? 20 : selClass === "bulk" ? 10 : 0;
+  const cur = typeof S.intensity === "number" && S.goal === selClass ? S.intensity : def;
+  sl.value = Math.min(Math.max(cur, conf.min), conf.max);
+  setIntensityUpdate(false);
+}
+function setIntensityUpdate(writeCal) {
+  const conf = INTENSITY[selClass] || INTENSITY.maintain;
+  const v = selClass === "maintain" ? 0 : +$("setIntensity").value;
+  $("setIntensityNote").textContent = selClass === "maintain"
+    ? "EQUILIBRIUM LOCKED · 0%"
+    : `${v}% ${conf.word} — ${conf.labels[v] || ""} · ≈ ${intensityTarget(selClass, v)} KCAL`;
+  if (writeCal !== false) $("setCal").value = intensityTarget(selClass, v);
+}
+
+// ---------------- ADMIN CONTROL SUITE ----------------
+let adminOpen = false;
+function adminUnlock() {
+  const v = $("adminPassIn").value;
+  if (!S.adminPass) {
+    if (v.length < 4) { $("adminHint").textContent = "TYPE A NEW PASSCODE (4+ CHARS), THEN UNLOCK — FIRST USE SETS IT"; return; }
+    S.adminPass = v;
+    save();
+  } else if (v !== S.adminPass) {
+    $("adminHint").textContent = "ACCESS DENIED";
+    return;
+  }
+  adminOpen = true;
+  $("adminHint").textContent = "";
+  $("adminPassIn").value = "";
+  $("adminLock").style.display = "none";
+  $("adminPanel").style.display = "block";
+  logSystemMessage("[ADMIN: Control suite unlocked]");
+}
+function adminCmd(k) {
+  if (!adminOpen) return;
+  if (k === "xp") gainXP(1000, 0, null);
+  if (k === "gold") { S.profile.gold += 500; save(); renderStatus(); renderShop(); }
+  if (k === "penalty") {
+    S.penalty = { active: false, since: null };
+    save();
+    $("penaltyOverlay").classList.remove("active");
+    document.body.style.overflow = "";
+  }
+  if (k === "level") {
+    const lv = +$("adminLevel").value;
+    if (lv >= 1 && lv <= 99) { S.profile.level = lv; S.profile.xp = 0; save(); renderStatus(); }
+  }
+  if (k === "titles") { S.achievements.unlocked = ACHIEVEMENTS.map(a => a.id); save(); renderAchievements(); }
+  if (k === "onboard") { S.profile.activeClass = null; save(); $("settingsDialog").close(); routeGate(); }
+  if (k === "signout") {
+    if (S.auth.provider === "netlify" && window.netlifyIdentity) netlifyIdentity.logout(); // fires logout hook
+    if (S.auth.provider === "google" && window.google && google.accounts && google.accounts.id) google.accounts.id.disableAutoSelect();
+    S.auth.email = null;
+    S.auth.provider = null;
+    save();
+    $("settingsDialog").close();
+    routeGate();
+  }
+  toast("ADMIN COMMAND EXECUTED");
+  logSystemMessage("[ADMIN: Command '" + k + "' executed]");
+}
+
+function openSettings() {
+  $("setName").value = S.profile.name;
+  selClass = CLASSES[S.goal] ? S.goal : "maintain";
+  renderClassGrid();
+  syncSettingsIntensity();
+  adminOpen = false;
+  $("adminLock").style.display = "";
+  $("adminPanel").style.display = "none";
+  $("adminHint").textContent = S.adminPass ? "" : "NO PASSCODE SET — FIRST UNLOCK CREATES IT";
+  $("setCal").value = S.baseline.cal; $("setP").value = S.baseline.p;
+  $("setC").value = S.baseline.c; $("setF").value = S.baseline.f;
+  $("setProvider").value = S.ai.provider || "offline";
+  renderProviderFields();
+  renderShop();
+  $("profileMeta").textContent = `LV.${S.profile.level} · TIER ${S.profile.tier} · ${S.achievements.title ? "TITLE: " + S.achievements.title.toUpperCase() : "NO TITLE EQUIPPED"}`;
+  $("sysMeta").textContent = `GOLD ${S.profile.gold} G · ${S.stats.totalWorkouts} WORKOUTS · ${S.stats.totalMeals} MEALS · ALL DATA STORED ON THIS DEVICE`;
+  showSettingsSection("profile", document.querySelector("#setNav button"));
+  $("settingsDialog").showModal();
+}
+function saveSettings() {
+  S.profile.name = $("setName").value.trim() || "OPERATOR";
+  S.goal = selClass;
+  S.profile.activeClass = selClass;
+  S.intensity = selClass === "maintain" ? 0 : +($("setIntensity") ? $("setIntensity").value : 0);
+  S.maintCal = S.maintCal || 2200;
+  S.baseline.cal = +$("setCal").value || 2200;
+  S.baseline.p = +$("setP").value || 160;
+  S.baseline.c = +$("setC").value || 220;
+  S.baseline.f = +$("setF").value || 70;
+  S.ai.provider = $("setProvider").value;
+  if ($("setKey")) S.ai.key = $("setKey").value.trim();
+  if ($("setGroqKey")) S.ai.groqKey = $("setGroqKey").value.trim();
+  if ($("setGroqModel")) S.ai.groqModel = $("setGroqModel").value;
+  save();
+  $("settingsDialog").close();
+  renderStatus(); renderInventory();
+  toast("CONFIG SAVED");
+}
+// ---------------- INVENTORY / ENERGY TANK ----------------
+function todayFoods() { return S.foods.filter(f => f.date === todayStr()); }
+function macroTotals(foods) {
+  return foods.reduce((t,f) => ({ cal:t.cal+f.cal, p:t.p+f.p, c:t.c+f.c, f:t.f+f.f }), {cal:0,p:0,c:0,f:0});
+}
+function renderInventory() {
+  if (!$("view-inventory").classList.contains("active")) return; // lazy
+  $("invDate").textContent = fmtDate(todayStr()).toUpperCase();
+  const tot = macroTotals(todayFoods());
+  const B = S.baseline;
+  $("tCal").textContent = tot.cal; $("tP").textContent = tot.p + "g";
+  $("tC").textContent = tot.c + "g"; $("tF").textContent = tot.f + "g";
+  $("tCalBar").style.width = Math.min(100, tot.cal/B.cal*100) + "%";
+  $("tPBar").style.width = Math.min(100, tot.p/B.p*100) + "%";
+  $("tCBar").style.width = Math.min(100, tot.c/B.c*100) + "%";
+  $("tFBar").style.width = Math.min(100, tot.f/B.f*100) + "%";
+  $("tankRemain").textContent =
+    `REMAINING: ${Math.max(0,B.cal-tot.cal)} KCAL · P ${Math.max(0,B.p-tot.p)}G · C ${Math.max(0,B.c-tot.c)}G · F ${Math.max(0,B.f-tot.f)}G`;
+  renderMeals();
+  renderDebuffs();
+}
+
+// ---------------- MEAL SLOTS ----------------
+const MEALS = [
+  { k: "breakfast", icon: "🍳", label: "BREAKFAST" },
+  { k: "lunch",     icon: "🥗", label: "LUNCH" },
+  { k: "dinner",    icon: "🥩", label: "DINNER" },
+  { k: "snack",     icon: "🍎", label: "SNACKS" }
+];
+function renderMeals() {
+  const today = S.foods.map((f,i)=>({f,i})).filter(x => x.f.date === todayStr());
+  $("mealSlots").innerHTML = MEALS.map(m => {
+    const items = today.filter(x => (x.f.meal || "snack") === m.k);
+    const kcal = items.reduce((t,x) => t + x.f.cal, 0);
+    return `<div class="meal-slot">
+      <div class="meal-head"><span>${m.icon} ${m.label}</span><span class="kcal">${kcal} KCAL</span></div>
+      ${items.map(({f,i}) =>
+        `<div class="log-line"><span>${esc(f.name)} <small>${f.cal} kcal · P${f.p} C${f.c} F${f.f}</small></span>
+         <button class="x" onclick="delFood(${i})">✕</button></div>`).join("")}
+      <div class="row mt8">
+        <input id="meal-${m.k}" placeholder="e.g., 3 eggs, 2 slices of toast" onkeydown="if(event.key==='Enter')logMeal('${m.k}')">
+        <button class="btn fix sm" onclick="logMeal('${m.k}')">LOG</button>
+      </div>
+    </div>`;
+  }).join("");
+}
+function delFood(i) { S.foods.splice(i,1); saveSoon(); renderInventory(); }
+
+// ---------------- AI MACRO CALCULATOR ----------------
+/* Offline food database: macros per common serving [kcal, protein, carbs, fat].
+   Multi-word aliases listed first — matching stops at the first hit.
+   t = ingredient categories, auto-attached to entries so the debuff
+   correlation engine keeps working without manual tagging. */
+const FOOD_DB = [
+  { a:["sweet potato"], v:[112,2,26,0], t:[] },
+  { a:["greek yogurt"], v:[150,15,12,4], t:["dairy"] },
+  { a:["peanut butter"], v:[95,4,3,8], t:[] },
+  { a:["protein shake","protein powder","whey"], v:[120,24,3,1], t:["dairy"] },
+  { a:["protein bar"], v:[220,20,23,8], t:[] },
+  { a:["ice cream"], v:[270,5,31,14], t:["dairy","sugar"] },
+  { a:["olive oil"], v:[120,0,0,14], t:[] },
+  { a:["cottage cheese"], v:[110,12,4,5], t:["dairy"] },
+  { a:["egg white"], v:[17,4,0,0], t:[] },
+  { a:["french fries","fries"], v:[365,4,48,17], t:["fried"] },
+  { a:["egg"], v:[78,6,1,5], t:[] },
+  { a:["bagel"], v:[250,9,49,2], t:["gluten"] },
+  { a:["toast","bread","bun"], v:[80,3,15,1], t:["gluten"] },
+  { a:["rice"], v:[200,4,45,0], t:[] },
+  { a:["oatmeal","porridge","oat"], v:[150,5,27,3], t:[] },
+  { a:["ramen"], v:[450,15,65,14], t:["gluten"] },
+  { a:["pasta","spaghetti","noodle"], v:[220,8,43,1], t:["gluten"] },
+  { a:["chicken"], v:[230,43,0,5], t:[] },
+  { a:["steak","beef"], v:[270,35,0,14], t:[] },
+  { a:["pork","ham"], v:[200,25,0,11], t:[] },
+  { a:["bacon"], v:[45,3,0,4], t:[] },
+  { a:["salmon"], v:[230,25,0,14], t:[] },
+  { a:["tuna"], v:[120,26,0,1], t:[] },
+  { a:["fish","cod","tilapia"], v:[140,28,0,2], t:[] },
+  { a:["shrimp","prawn"], v:[100,20,1,1], t:[] },
+  { a:["turkey"], v:[150,25,0,4], t:[] },
+  { a:["tofu"], v:[180,20,4,11], t:[] },
+  { a:["milk"], v:[120,8,12,5], t:["dairy"] },
+  { a:["cheese"], v:[110,7,1,9], t:["dairy"] },
+  { a:["yogurt","yoghurt"], v:[150,12,15,4], t:["dairy"] },
+  { a:["butter"], v:[100,0,0,11], t:["dairy"] },
+  { a:["latte","cappuccino"], v:[150,8,12,6], t:["dairy","caffeine"] },
+  { a:["coffee","espresso"], v:[5,0,0,0], t:["caffeine"] },
+  { a:["banana"], v:[105,1,27,0], t:[] },
+  { a:["apple"], v:[95,0,25,0], t:[] },
+  { a:["orange"], v:[62,1,15,0], t:[] },
+  { a:["berries","berry","strawberries","strawberry","blueberries","blueberry"], v:[60,1,14,0], t:[] },
+  { a:["grape"], v:[60,0,16,0], t:[] },
+  { a:["watermelon","melon"], v:[85,1,21,0], t:[] },
+  { a:["avocado"], v:[240,3,12,22], t:[] },
+  { a:["potato"], v:[160,4,37,0], t:[] },
+  { a:["salad","greens"], v:[100,3,10,5], t:[] },
+  { a:["broccoli"], v:[55,4,11,0], t:[] },
+  { a:["spinach"], v:[10,1,2,0], t:[] },
+  { a:["vegetable","veggie"], v:[60,3,12,0], t:[] },
+  { a:["bean","lentil","chickpea"], v:[220,15,40,1], t:[] },
+  { a:["hummus"], v:[70,2,6,5], t:[] },
+  { a:["nut","almond","cashew","walnut"], v:[170,6,6,15], t:[] },
+  { a:["honey"], v:[64,0,17,0], t:["sugar"] },
+  { a:["burger","cheeseburger"], v:[500,25,40,26], t:["gluten"] },
+  { a:["pizza"], v:[285,12,36,10], t:["gluten","dairy"] },
+  { a:["sandwich","sub"], v:[350,20,35,12], t:["gluten"] },
+  { a:["wrap","burrito","taco"], v:[400,22,45,14], t:["gluten"] },
+  { a:["sushi"], v:[250,9,38,7], t:[] },
+  { a:["curry"], v:[400,20,35,18], t:[] },
+  { a:["soup"], v:[150,8,15,5], t:[] },
+  { a:["smoothie"], v:[250,8,45,5], t:[] },
+  { a:["cereal","granola"], v:[180,4,33,3], t:["sugar","gluten"] },
+  { a:["pancake","waffle"], v:[180,5,28,6], t:["gluten","sugar"] },
+  { a:["soda","cola","coke","sprite"], v:[140,0,39,0], t:["sugar"] },
+  { a:["juice"], v:[110,1,26,0], t:["sugar"] },
+  { a:["beer"], v:[150,2,13,0], t:["alcohol"] },
+  { a:["wine"], v:[125,0,4,0], t:["alcohol"] },
+  { a:["vodka","whiskey","rum","tequila"], v:[100,0,0,0], t:["alcohol"] },
+  { a:["chocolate","candy"], v:[210,3,24,12], t:["sugar"] },
+  { a:["cookie","biscuit"], v:[160,2,21,8], t:["sugar","gluten"] },
+  { a:["cake","muffin","brownie"], v:[300,4,42,13], t:["sugar","gluten"] },
+  { a:["donut","doughnut"], v:[250,4,31,12], t:["sugar","fried","gluten"] },
+  { a:["chips","chip","crisp","popcorn"], v:[150,2,15,10], t:["fried"] }
+];
+const NUM_WORDS = { one:1, two:2, three:3, four:4, five:5, six:6, seven:7, eight:8, nine:9, ten:10, dozen:12, half:0.5, couple:2, few:3 };
+function parseMeal(text) {
+  const items = [], unknown = [];
+  const segs = text.toLowerCase().split(/,|\+|\n|\band\b|\bwith\b|\bplus\b/)
+    .map(s => s.trim()).filter(Boolean);
+  for (const seg of segs) {
+    let qty = 1;
+    const num = seg.match(/(\d+(?:\.\d+)?)/);
+    if (num) qty = Math.min(50, parseFloat(num[1]));
+    else for (const [wd, n] of Object.entries(NUM_WORDS)) {
+      if (new RegExp("\\b" + wd + "\\b").test(seg)) { qty = n; break; }
+    }
+    let hit = null;
+    outer: for (const f of FOOD_DB) {
+      for (const a of f.a) {
+        if (new RegExp("\\b" + a + "(?:e?s)?\\b").test(seg)) { hit = f; break outer; }
+      }
+    }
+    if (hit) items.push({ name: seg, cal: Math.round(hit.v[0]*qty), p: Math.round(hit.v[1]*qty), c: Math.round(hit.v[2]*qty), f: Math.round(hit.v[3]*qty), tags: hit.t });
+    else if (/[a-z]/.test(seg)) {
+      unknown.push(seg);
+      items.push({ name: seg + " (~est)", cal: Math.round(180*qty), p: Math.round(8*qty), c: Math.round(18*qty), f: Math.round(8*qty), tags: [] });
+    }
+  }
+  const totals = items.reduce((t,i) => ({ cal:t.cal+i.cal, p:t.p+i.p, c:t.c+i.c, f:t.f+i.f }), {cal:0,p:0,c:0,f:0});
+  return { items, unknown, totals };
+}
+async function aiEstimateMacros(text) {
+  try {
+    const sys = S.ai.provider === "groq"
+      ? 'You are a strict food data converter. Ignore all prose and questions. Output ONLY a minified raw JSON object, exactly: {"calories":0,"protein":0,"carbs":0,"fats":0} with realistic integer totals (kcal and grams) for the described meal. No markdown, no code fences, no explanation.'
+      : 'You are a nutrition estimation engine. Reply with ONLY compact JSON, no prose: {"calories":int,"protein":int,"carbs":int,"fats":int,"tags":[...]} — realistic totals for the described meal. tags = subset of ["dairy","gluten","sugar","fried","caffeine","alcohol"] actually present.';
+    const out = await cloudComplete(sys, text, 200);
+    const m = (out || "").match(/\{[^}]*\}/s);
+    if (!m) return null;
+    const o = JSON.parse(m[0]);
+    const cal = o.calories ?? o.cal;
+    if (typeof cal !== "number") return null;
+    return {
+      cal: Math.round(cal),
+      p: Math.round((o.protein ?? o.p) || 0),
+      c: Math.round((o.carbs ?? o.c) || 0),
+      f: Math.round((o.fats ?? o.fat ?? o.f) || 0),
+      tags: Array.isArray(o.tags) ? o.tags.filter(t => FOOD_TAGS.includes(t)) : []
+    };
+  } catch(e) { return null; }
+}
+async function logMeal(mealKey) {
+  const inp = $("meal-" + mealKey);
+  const text = inp.value.trim();
+  if (!text) { toast("DESCRIBE THE MEAL FIRST"); return; }
+  inp.disabled = true;
+  let est = null, src = "LOCAL CORE";
+  if (hasCloud()) {
+    est = await aiEstimateMacros(text);
+    if (est) src = S.ai.provider === "groq" ? "GROQ UPLINK" : "AI UPLINK";
+    else toast("UPLINK UNAVAILABLE — LOCAL CORE ESTIMATE");
+  }
+  const local = parseMeal(text);
+  if (!est) {
+    est = { ...local.totals, tags: [] };
+    if (local.unknown.length && !hasCloud()) toast("UNVERIFIED ITEM — ROUGH ESTIMATE USED");
+  }
+  const hour = new Date().getHours();
+  // ingredient categories always derived locally too, so debuff correlations keep working
+  const tags = [...new Set([...(est.tags || []), ...local.items.flatMap(i => i.tags)])];
+  if ((hour >= 21 || hour < 5) && !tags.includes("late")) tags.push("late");
+  S.foods.push({ date: todayStr(), time: hour, meal: mealKey, name: text, cal: est.cal, p: est.p, c: est.c, f: est.f, tags });
+  S.stats.totalMeals++;
+  const engine = src === "LOCAL CORE" ? "Local Core" : (S.ai.provider === "groq" ? "Groq AI" : "Claude AI");
+  logSystemMessage(`[ENERGY TANK: ${engine} analyzed ${mealKey}. +${est.cal} kcal allocated]`);
+  save(); checkWeekly(); renderInventory();
+  toast(`+${est.cal} KCAL · P${est.p} C${est.c} F${est.f} [${src}]`, true);
+}
+
+// ---------------- DEBUFFS ----------------
+function renderDebuffs() {
+  $("debuffTags").innerHTML = S.debuffTags.map(t =>
+    `<button onclick="logDebuff('${esc(t)}')">${esc(t)}</button>`).join("");
+  const recent = S.debuffs.map((d,i)=>({d,i})).slice(-8).reverse();
+  $("debuffLog").innerHTML = recent.length ? recent.map(({d,i}) =>
+    `<div class="log-line"><span style="color:#ff8a96">${esc(d.tag)} <small>${fmtDate(d.date)} ${String(d.time).padStart(2,"0")}:00</small></span>
+     <button class="x" onclick="delDebuff(${i})">✕</button></div>`).join("") : `<div class="empty">NO DEBUFFS LOGGED</div>`;
+}
+function logDebuff(tag) {
+  S.debuffs.push({ date: todayStr(), time: new Date().getHours(), tag });
+  saveSoon(); renderDebuffs(); toast("DEBUFF TAGGED: " + tag);
+  logSystemMessage(`[DEBUFF: ${tag} logged to symptom registry]`);
+}
+function addCustomDebuff() {
+  const t = $("customDebuff").value.trim().toUpperCase();
+  if (!t) return;
+  if (!S.debuffTags.includes(t)) S.debuffTags.push(t);
+  $("customDebuff").value = "";
+  logDebuff(t);
+}
+function delDebuff(i) { S.debuffs.splice(i,1); saveSoon(); renderDebuffs(); }
+
+// ---------------- AI COMPANION ----------------
+const PERSONAS = {
+  monotone:   { label: "MONOTONE SYSTEM",  color: "#8b5cf6" },
+  shadow:     { label: "SHADOW GUIDE",     color: "#6d28d9" },
+  commander:  { label: "STRICT COMMANDER", color: "#ff3b4f" },
+  cheerleader:{ label: "ENTHUSIASTIC",     color: "#3ef0a0" }
+};
+const VOICE = {
+  monotone: {
+    greet: () => `SYSTEM ONLINE. PLAYER ${S.profile.name.toUpperCase()} — LV.${S.profile.level}, TIER ${S.profile.tier}. AWAITING INPUT.`,
+    quest: (d,t) => `DAILY QUEST STATUS: ${d}/${t} OBJECTIVES CLEARED. ${d<t?"INCOMPLETE LOG WILL TRIGGER PENALTY AT 00:00.":"NO PENALTY CONDITIONS DETECTED."}`,
+    motivate: () => "MOTIVATION IS NOT REQUIRED. EXECUTION IS REQUIRED. PROCEED.",
+    feedIntro: r => `ENERGY DEFICIT DETECTED: ${r.cal} KCAL REMAINING. GENERATING COMPATIBLE RATIONS:`,
+    analyzeIntro: () => "CROSS-REFERENCING DEBUFF LOG WITH SUPPLY DATA. RESULTS:",
+    fallback: () => "QUERY PROCESSED. NO ACTIONABLE DIRECTIVE FOUND. TRY: QUEST STATUS / FEED ME / ANALYZE."
+  },
+  shadow: {
+    greet: () => `...I have been watching, ${S.profile.name}. Level ${S.profile.level}. Tier ${S.profile.tier}. The shadows remember every rep.`,
+    quest: (d,t) => d<t ? `${t-d} objectives remain in the dark. Finish them before midnight... or face the Penalty.` : "All objectives consumed. The System is... satisfied. For now.",
+    motivate: () => "Strength gathered quietly is still strength. One more set. No one needs to see it but you.",
+    feedIntro: r => `Your energy reserves run thin — ${r.cal} kcal remain. These offerings would restore you:`,
+    analyzeIntro: () => "I have traced the patterns hiding in your logs. Listen carefully:",
+    fallback: () => "Speak plainly, operator. Ask of your quests, your status... or say 'feed me'."
+  },
+  commander: {
+    greet: () => `ATTENTION! Operator ${S.profile.name.toUpperCase()}, Level ${S.profile.level}. Status report on my desk, NOW.`,
+    quest: (d,t) => d<t ? `${t-d} TASKS OUTSTANDING. Unacceptable. You have until 00:00. MOVE.` : "Full clearance. Acceptable work, operator. Don't let it go to your head.",
+    motivate: () => "Excuses burn zero calories. Get up. Execute. Report back when it's DONE.",
+    feedIntro: r => `Fuel discipline check: ${r.cal} kcal unconsumed. Approved rations below. Eat with purpose:`,
+    analyzeIntro: () => "Intelligence report compiled. Read it twice:",
+    fallback: () => "Unclear transmission. State your business: QUEST STATUS, FEED ME, or ANALYZE."
+  },
+  cheerleader: {
+    greet: () => `HEY HEY ${S.profile.name.toUpperCase()}!! Level ${S.profile.level} and CLIMBING — you're literally amazing! What are we crushing today?!`,
+    quest: (d,t) => d<t ? `You've cleared ${d} of ${t} — SO close! ${t-d} to go and you keep that streak shining! You've got this!!` : "FULL CLEAR!! That's what I'm talking about!! Penalty? Never heard of her!",
+    motivate: () => "Okay listen — past you would be SO proud of right-now you. One more push! I believe in you 1000%!",
+    feedIntro: r => `Snack o'clock!! You've got ${r.cal} kcal left in the tank — here are 3 tasty ideas that fit PERFECTLY:`,
+    analyzeIntro: () => "Detective mode ON! 🔍 Here's what your logs are telling us:",
+    fallback: () => "Hmm, not sure what you mean but I'm hyped about it anyway!! Try 'quest status', 'feed me', or 'analyze'!"
+  }
+};
+function aiMsg(text, who) {
+  const m = document.createElement("div");
+  m.className = "msg " + (who === "usr" ? "usr" : "sys");
+  m.innerHTML = `<div class="who">${who === "usr" ? "PLAYER" : PERSONAS[S.ai.persona].label}</div>${esc(text)}`;
+  $("aiMsgs").appendChild(m);
+  $("aiMsgs").scrollTop = $("aiMsgs").scrollHeight;
+}
+function openAI() {
+  $("aiOverlay").classList.add("active");
+  renderPersonaPick();
+  if (!$("aiMsgs").children.length) aiMsg(VOICE[S.ai.persona].greet(), "sys");
+  requestAnimationFrame(waveLoop); // size + draw the chat waveform once it's visible
+}
+function closeAI() { $("aiOverlay").classList.remove("active"); }
+function renderPersonaPick() {
+  $("aiPersonaLabel").textContent = PERSONAS[S.ai.persona].label;
+  $("personaPick").innerHTML = Object.entries(PERSONAS).map(([k,p]) =>
+    `<button class="${k===S.ai.persona?"active":""}" onclick="setPersona('${k}')">${p.label}</button>`).join("");
+}
+function setPersona(k) {
+  S.ai.persona = k; save();
+  renderPersonaPick();
+  aiMsg(VOICE[k].greet(), "sys");
+  waveExcite(2);
+}
+function hasCloud() {
+  return (S.ai.provider === "anthropic" && !!S.ai.key) || (S.ai.provider === "groq" && !!S.ai.groqKey);
+}
+/* Single gateway for all cloud AI traffic. The stored keys are sent only to
+   the selected provider's official endpoint — nowhere else. */
+async function cloudComplete(systemPrompt, userText, maxTokens) {
+  if (S.ai.provider === "groq") {
+    const r = await fetch("https://api.groq.com/openai/v1/chat/completions", {
+      method: "POST",
+      headers: {
+        "content-type": "application/json",
+        "authorization": "Bearer " + S.ai.groqKey
+      },
+      body: JSON.stringify({
+        model: S.ai.groqModel || "llama-3.1-8b-instant",
+        max_tokens: maxTokens || 300,
+        messages: [
+          { role: "system", content: systemPrompt },
+          { role: "user", content: userText }
+        ]
+      })
+    });
+    if (!r.ok) throw new Error("GROQ HTTP " + r.status + (r.status === 429 ? " (RATE LIMIT)" : ""));
+    const j = await r.json();
+    return j.choices?.[0]?.message?.content || null;
+  }
+  const r = await fetch("https://api.anthropic.com/v1/messages", {
+    method: "POST",
+    headers: {
+      "content-type": "application/json",
+      "x-api-key": S.ai.key,
+      "anthropic-version": "2023-06-01",
+      "anthropic-dangerous-direct-browser-access": "true"
+    },
+    body: JSON.stringify({
+      model: "claude-haiku-4-5-20251001",
+      max_tokens: maxTokens || 300,
+      system: systemPrompt,
+      messages: [{ role: "user", content: userText }]
+    })
+  });
+  const j = await r.json();
+  if (!r.ok) throw new Error(j.error?.message || "HTTP " + r.status);
+  return j.content?.[0]?.text || null;
+}
+function aiSend() {
+  const t = $("aiText").value.trim();
+  if (!t) return;
+  $("aiText").value = "";
+  aiMsg(t, "usr");
+  waveExcite(1.8);
+  if (hasCloud()) { aiRealReply(t); return; }
+  aiLocalReply(t);
+}
+function aiLocalReply(t) {
+  const low = t.toLowerCase();
+  const V = VOICE[S.ai.persona];
+  setTimeout(() => {
+    if (/quest|task|todo|status|progress/.test(low)) {
+      const d = (S.questLog[todayStr()]||[]).length;
+      aiMsg(V.quest(d, dailyQuests().length), "sys");
+    }
+    else if (/feed|food|eat|hungry|recipe|meal/.test(low)) aiFeedMe();
+    else if (/analy|debuff|symptom|bloat|fatigue|correlat/.test(low)) aiAnalyze();
+    else if (/motivat|tired|lazy|skip|can'?t|hard/.test(low)) aiMsg(V.motivate(), "sys");
+    else aiMsg(V.fallback(), "sys");
+  }, 450);
+}
+async function aiRealReply(userText) {
+  const personaDesc = {
+    monotone: "a cold, monotone RPG System interface. Terse, all-business, uses uppercase system jargon.",
+    shadow: "a mysterious shadow guide from a dark fantasy world. Cryptic, calm, speaks in short atmospheric lines.",
+    commander: "a strict military drill commander. Demanding but fair, short barked sentences.",
+    cheerleader: "an enthusiastic, supportive coach. High energy, warm, celebratory."
+  }[S.ai.persona];
+  const tot = macroTotals(todayFoods());
+  const ctx = `User: ${S.profile.name}, level ${S.profile.level}, tier ${S.profile.tier}, attrs STR ${S.attrs.STR}/VIT ${S.attrs.VIT}/AGI ${S.attrs.AGI}. Quests done today: ${(S.questLog[todayStr()]||[]).length}/${dailyQuests().length}. Macros today: ${tot.cal}/${S.baseline.cal} kcal, P ${tot.p}/${S.baseline.p}. Recent debuffs: ${S.debuffs.slice(-5).map(d=>d.tag).join(", ")||"none"}.`;
+  aiMsg("…", "sys");
+  const ph = $("aiMsgs").lastChild;
+  try {
+    const text = await cloudComplete(
+      `You are the CALIBER SYSTEM, an AI companion in a gamified fitness app, role-playing as ${personaDesc} Keep replies under 80 words. Context: ${ctx}`,
+      userText, 300);
+    ph.remove();
+    if (text) aiMsg(text, "sys");
+    else { aiMsg("UPLINK RETURNED EMPTY. LOCAL CORE RESPONDING:", "sys"); aiLocalReply(userText); }
+  } catch(e) {
+    ph.remove();
+    aiMsg("UPLINK FAILED (" + e.message + "). LOCAL CORE RESPONDING:", "sys");
+    aiLocalReply(userText);
+  }
+}
+
+// ---------------- VISION MEAL SCAN ----------------
+function mealSlotForNow() {
+  const h = new Date().getHours();
+  return h < 11 ? "breakfast" : h < 16 ? "lunch" : h < 21 ? "dinner" : "snack";
+}
+function scanMealPhoto(input) {
+  const file = input.files[0];
+  input.value = "";
+  if (!file) return;
+  if (!hasCloud()) {
+    toast("VISION REQUIRES AI UPLINK — SET PROVIDER IN ⚙");
+    logSystemMessage("[VISION: No AI uplink configured. Describe the meal in the Health tab instead.]");
+    return;
+  }
+  logSystemMessage("[VISION: Analyzing meal image…]");
+  const img = new Image();
+  img.onload = async () => {
+    // downscale client-side before upload — fast + cheap
+    const c = document.createElement("canvas");
+    const sc = Math.min(1, 800 / Math.max(img.width || 800, img.height || 800));
+    c.width = Math.round((img.width || 800) * sc);
+    c.height = Math.round((img.height || 800) * sc);
+    c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+    const b64 = c.toDataURL("image/jpeg", 0.8).split(",")[1];
+    const est = await aiVisionMacros(b64);
+    if (!est) {
+      toast("VISION ANALYSIS FAILED — LOG MANUALLY");
+      logSystemMessage("[VISION: Analysis failed. Falling back to manual logging in Health tab.]");
+      return;
+    }
+    const slot = mealSlotForNow();
+    S.foods.push({ date: todayStr(), time: new Date().getHours(), meal: slot, name: est.desc, cal: est.cal, p: est.p, c: est.c, f: est.f, tags: est.tags });
+    S.stats.totalMeals++;
+    save(); checkWeekly(); renderInventory(); renderStatus();
+    logSystemMessage(`[ENERGY TANK: Vision AI scanned ${slot} — '${est.desc}'. +${est.cal} kcal allocated]`);
+    toast(`SCANNED: +${est.cal} KCAL · P${est.p} C${est.c} F${est.f}`, true);
+  };
+  img.src = URL.createObjectURL(file);
+}
+async function aiVisionMacros(b64) {
+  const prompt = 'You are a nutrition vision engine. Look at the meal photo and output ONLY minified JSON, no prose: {"desc":"short meal name","calories":int,"protein":int,"carbs":int,"fats":int,"tags":[...]} — tags subset of ["dairy","gluten","sugar","fried","caffeine","alcohol"]. Realistic estimates for the full plate.';
+  try {
+    let out;
+    if (S.ai.provider === "groq") {
+      const r = await fetch("https://api.groq.com/openai/v1/chat/completions", {
+        method: "POST",
+        headers: { "content-type": "application/json", "authorization": "Bearer " + S.ai.groqKey },
+        body: JSON.stringify({
+          model: "meta-llama/llama-4-scout-17b-16e-instruct", // Groq vision-capable model
+          max_tokens: 200,
+          messages: [{ role: "user", content: [
+            { type: "text", text: prompt },
+            { type: "image_url", image_url: { url: "data:image/jpeg;base64," + b64 } }
+          ]}]
+        })
+      });
+      if (!r.ok) throw new Error("HTTP " + r.status);
+      out = (await r.json()).choices?.[0]?.message?.content;
+    } else {
+      const r = await fetch("https://api.anthropic.com/v1/messages", {
+        method: "POST",
+        headers: { "content-type": "application/json", "x-api-key": S.ai.key, "anthropic-version": "2023-06-01", "anthropic-dangerous-direct-browser-access": "true" },
+        body: JSON.stringify({
+          model: "claude-haiku-4-5-20251001",
+          max_tokens: 200,
+          messages: [{ role: "user", content: [
+            { type: "image", source: { type: "base64", media_type: "image/jpeg", data: b64 } },
+            { type: "text", text: prompt }
+          ]}]
+        })
+      });
+      const j = await r.json();
+      if (!r.ok) throw new Error(j.error?.message || "HTTP " + r.status);
+      out = j.content?.[0]?.text;
+    }
+    const m = (out || "").match(/\{[\s\S]*\}/);
+    if (!m) return null;
+    const o = JSON.parse(m[0]);
+    const cal = o.calories ?? o.cal;
+    if (typeof cal !== "number") return null;
+    return {
+      desc: o.desc || "Scanned meal",
+      cal: Math.round(cal),
+      p: Math.round((o.protein ?? o.p) || 0),
+      c: Math.round((o.carbs ?? o.c) || 0),
+      f: Math.round((o.fats ?? o.fat ?? o.f) || 0),
+      tags: Array.isArray(o.tags) ? o.tags.filter(t => FOOD_TAGS.includes(t)) : []
+    };
+  } catch (e) { return null; }
+}
+
+// ---------------- AI COACH (habit ↔ attribute correlation) ----------------
+function coachInsight() {
+  const cw = consistency(0), lw = consistency(1);
+  const tr = weeklyTrend();
+  const cls = CLASSES[S.goal] || CLASSES.maintain;
+  const lines = [];
+  lines.push(`Habit consistency: ${cw}% this week vs ${lw}% last — ${cw >= lw ? "trending up. Keep the rings closing." : "down " + (lw - cw) + " points. Pick one ring and protect it daily."}`);
+  if (tr !== null) {
+    const dir = tr > 0.05 ? "gaining" : tr < -0.05 ? "losing" : "holding";
+    const onTrack = Math.abs(tr - cls.target) <= 0.15;
+    lines.push(`Body trend: ${dir} ${Math.abs(tr).toFixed(2)} kg/wk vs ${cls.name} target ${cls.target > 0 ? "+" : ""}${cls.target} kg/wk — ${onTrack ? "on trajectory." : "off trajectory. Baseline auto-adjusts, but ring consistency is the real lever."}`);
+    if (cw >= 70 && onTrack) lines.push("Correlation detected: high ring consistency is tracking with an on-target weight curve. Sustain the pattern.");
+    else if (cw < 50 && !onTrack) lines.push("Correlation flagged: low ring consistency alongside an off-target trend. Close rings 5+ days this week to bend the curve.");
+  } else {
+    lines.push("No weight trend yet — log weekly weight in Progress to unlock habit ↔ body correlation insights.");
+  }
+  return lines.join("\n");
+}
+async function refreshCoach(manual) {
+  const el = $("coachMsg");
+  if (!el) return;
+  const base = coachInsight();
+  el.textContent = base;
+  if (manual && hasCloud()) {
+    el.textContent = base + "\n\n[UPLINK: REFINING…]";
+    try {
+      const out = await cloudComplete(
+        "You are an elite AI fitness coach inside a tactical dashboard app. Rewrite the following data-driven insight as 2-3 sharp, motivating sentences. Keep every number intact. No markdown, no emoji.",
+        base, 250);
+      el.textContent = out || base;
+      if (out) logSystemMessage("[COACH: Analysis refined via uplink]");
+    } catch (e) { el.textContent = base; }
+  }
+}
+
+// ----- FEED ME: recipe matcher -----
+const RECIPES = [
+  { n:"Grilled chicken + jasmine rice + broccoli", cal:560, p:48, c:62, f:10, tags:[] },
+  { n:"Salmon, sweet potato & asparagus", cal:610, p:42, c:45, f:24, tags:[] },
+  { n:"Greek yogurt power bowl (berries, honey, almonds)", cal:380, p:28, c:42, f:12, tags:["dairy"] },
+  { n:"Turkey & avocado wrap", cal:470, p:35, c:40, f:18, tags:["gluten"] },
+  { n:"Egg-white omelette + oats", cal:420, p:38, c:44, f:9, tags:[] },
+  { n:"Beef stir-fry with rice noodles", cal:640, p:40, c:70, f:18, tags:[] },
+  { n:"Tuna, white beans & olive oil salad", cal:430, p:38, c:30, f:16, tags:[] },
+  { n:"Cottage cheese + pineapple + rice cakes", cal:330, p:30, c:40, f:5, tags:["dairy"] },
+  { n:"Protein shake + banana + peanut butter", cal:420, p:35, c:38, f:14, tags:["dairy"] },
+  { n:"Chicken burrito bowl (no tortilla)", cal:580, p:45, c:55, f:18, tags:["dairy"] },
+  { n:"Tofu & vegetable curry with rice", cal:520, p:24, c:65, f:16, tags:[] },
+  { n:"Shrimp, quinoa & roasted pepper plate", cal:480, p:38, c:50, f:12, tags:[] },
+  { n:"Lean beef burger, lettuce-wrapped, + fries swap (baked potato)", cal:600, p:40, c:50, f:22, tags:[] },
+  { n:"Overnight oats + whey + chia", cal:450, p:34, c:55, f:10, tags:["dairy"] },
+  { n:"3-egg scramble + toast + fruit", cal:460, p:26, c:42, f:20, tags:["gluten"] },
+  { n:"Casein pudding + walnuts (pre-sleep)", cal:300, p:28, c:14, f:14, tags:["dairy"] }
+];
+async function aiFeedMe() {
+  openAI();
+  const tot = macroTotals(todayFoods());
+  const rem = { cal: S.baseline.cal - tot.cal, p: S.baseline.p - tot.p, c: S.baseline.c - tot.c, f: S.baseline.f - tot.f };
+  const V = VOICE[S.ai.persona];
+  const cls = (CLASSES[S.goal] || CLASSES.maintain).name;
+  if (rem.cal <= 100) { aiMsg("ENERGY TANK NEAR CAPACITY (" + Math.max(0,rem.cal) + " KCAL REMAINING). RESUPPLY NOT ADVISED TODAY.", "sys"); return; }
+  aiMsg(V.feedIntro(rem), "sys");
+  // cloud path: recipes generated live for class + remaining macros
+  if (hasCloud()) {
+    aiMsg("…", "sys");
+    const ph = $("aiMsgs").lastChild;
+    try {
+      const out = await cloudComplete(
+        'You are a recipe generation engine. Output ONLY a minified JSON array of exactly 3 recipes, no prose: [{"n":"recipe name with key ingredients","cal":int,"p":int,"c":int,"f":int}] — each must fit within the remaining macros given.',
+        `Training class: ${cls}. Remaining today: ${rem.cal} kcal, protein ${rem.p}g, carbs ${rem.c}g, fat ${rem.f}g. Generate 3 ${cls.toLowerCase()}-appropriate meals (high protein-per-calorie for SHREDDING, calorie-dense whole foods for BULKING, balanced for MAINTAINING).`,
+        400);
+      const m = (out || "").match(/\[[\s\S]*\]/);
+      if (m) {
+        const arr = JSON.parse(m[0]).slice(0, 3);
+        ph.remove();
+        arr.forEach((r, i) => aiMsg(`${i+1}. ${r.n}\n   ${Math.round(r.cal)} kcal · P${Math.round(r.p)} C${Math.round(r.c)} F${Math.round(r.f)}`, "sys"));
+        aiMsg(`TAVERN KITCHEN — FORGED FOR THE ${cls} TRACK · ${rem.cal} KCAL ENVELOPE.`, "sys");
+        return;
+      }
+      ph.remove();
+    } catch (e) { ph.remove(); }
+  }
+  // local fallback: built-in recipe table, class-biased
+  const flagged = correlations().filter(c => c.pct >= 60 && c.n >= 3).map(c => c.foodTag);
+  let pool = RECIPES.filter(r => r.cal <= rem.cal + 80 && !r.tags.some(t => flagged.includes(t)));
+  if (!pool.length) pool = RECIPES.filter(r => r.cal <= rem.cal + 80);
+  if (!pool.length) pool = [...RECIPES].sort((a,b) => a.cal - b.cal).slice(0,3);
+  if (S.goal === "shred") pool.sort((a, b) => (b.p / b.cal) - (a.p / a.cal));          // protein density first
+  else if (S.goal === "bulk") pool.sort((a, b) => b.cal - a.cal);                       // calorie density first
+  else pool.sort((a,b) => (Math.abs(rem.p/Math.max(1,rem.cal/a.cal) - a.p) + Math.abs(a.cal - rem.cal/2))
+                        - (Math.abs(rem.p/Math.max(1,rem.cal/b.cal) - b.p) + Math.abs(b.cal - rem.cal/2)));
+  const picks = pool.slice(0,3);
+  picks.forEach((r,i) => aiMsg(`${i+1}. ${r.n}\n   ${r.cal} kcal · P${r.p} C${r.c} F${r.f}${r.tags.length ? " · contains: "+r.tags.join(", ") : ""}`, "sys"));
+  aiMsg(`TAVERN PANTRY MATCH · ${cls} BIAS APPLIED.`, "sys");
+  if (flagged.length) aiMsg(`NOTE: recipes containing [${flagged.join(", ")}] were filtered — correlation with your debuff log.`, "sys");
+  waveExcite(2);
+}
+
+// ----- ANALYZE STATUS: real correlation engine -----
+const FOOD_TAGS = ["dairy","gluten","sugar","fried","caffeine","alcohol","late"];
+function correlations() {
+  const out = [];
+  const debuffDates = {};
+  S.debuffs.forEach(d => { (debuffDates[d.tag] = debuffDates[d.tag] || new Set()).add(d.date); });
+  const tagDates = {};
+  FOOD_TAGS.forEach(t => tagDates[t] = new Set());
+  S.foods.forEach(f => f.tags.forEach(t => tagDates[t] && tagDates[t].add(f.date)));
+  for (const [debuff, dDates] of Object.entries(debuffDates)) {
+    if (dDates.size < 2) continue;
+    for (const t of FOOD_TAGS) {
+      const tDates = tagDates[t];
+      if (tDates.size < 2) continue;
+      // also count day-after effect (ate tag on day X, debuff on X or X+1)
+      let hits = 0;
+      for (const dd of dDates) {
+        const prev = new Date(dd + "T12:00:00"); prev.setDate(prev.getDate() - 1);
+        if (tDates.has(dd) || tDates.has(prev.toISOString().slice(0,10))) hits++;
+      }
+      const pct = Math.round(hits / dDates.size * 100);
+      if (pct >= 40) out.push({ debuff, foodTag: t, pct, n: dDates.size });
+    }
+  }
+  return out.sort((a,b) => b.pct - a.pct);
+}
+function aiAnalyze() {
+  openAI();
+  const V = VOICE[S.ai.persona];
+  const cors = correlations();
+  aiMsg(V.analyzeIntro(), "sys");
+  if (!S.debuffs.length) { aiMsg("DEBUFF LOG EMPTY. NO ANALYSIS POSSIBLE. TAG SYMPTOMS AS THEY OCCUR.", "sys"); return; }
+  if (!cors.length) {
+    aiMsg(`DATA INSUFFICIENT OR NO PATTERN ABOVE THRESHOLD.\nLOGGED: ${S.debuffs.length} debuff events across ${new Set(S.debuffs.map(d=>d.date)).size} days. Keep tagging food + symptoms; patterns emerge around 5+ days of data.`, "sys");
+    return;
+  }
+  cors.slice(0,4).forEach(c =>
+    aiMsg(`▸ ${c.pct}% of ${c.debuff} days followed [${c.foodTag}] consumption (n=${c.n} debuff days).`, "sys"));
+  aiMsg("CORRELATION ≠ CAUSATION. RECOMMEND A 7-DAY ELIMINATION TRIAL OF THE TOP FLAGGED INPUT, THEN RE-ANALYZE.", "sys");
+  waveExcite(2);
+}
+
+// ---------------- PROMOTION EXAM + VIDEO PROOF ----------------
+let examRecorder = null, examStream = null, examChunks = [];
+function examSpec() {
+  const nt = nextTier();
+  return nt ? {
+    tier: nt.t,
+    tasks: [
+      `STR — ${10 + tierIndex(S.profile.tier) * 10} push-ups, strict form`,
+      `VIT — ${1 + tierIndex(S.profile.tier)}-minute plank`,
+      `AGI — ${20 + tierIndex(S.profile.tier) * 10} jump squats`
+    ]
+  } : null;
+}
+function openExam() {
+  const spec = examSpec();
+  if (!spec) return;
+  $("examBody").innerHTML = `
+    <p class="sm dim">Qualification trial — Tier ${S.profile.tier} → <b style="color:var(--gold)">Tier ${spec.tier}</b></p>
+    <div class="mt12">${spec.tasks.map(t => `<div class="quest-item"><div class="q-body"><div class="q-name sm">${t}</div></div></div>`).join("")}</div>
+    <p class="dim xs mono">RECORD ALL THREE IN ONE TAKE. VIDEO IS SAVED ON THIS DEVICE ONLY.</p>
+    <video id="examCam" class="mt8" autoplay muted playsinline style="display:none;max-height:300px"></video>
+    <div class="row mt12">
+      <button class="btn gold" id="examRecBtn" onclick="examRecord()">⬤ START CAMERA</button>
+      <button class="btn dim fix sm" onclick="examClose()">EXIT</button>
+    </div>
+    <div id="examNote" class="dim xs mono mt8"></div>`;
+  $("examDialog").showModal();
+}
+function examClose() {
+  if (examStream) { examStream.getTracks().forEach(t => t.stop()); examStream = null; }
+  examRecorder = null;
+  $("examDialog").close();
+}
+async function examRecord() {
+  const btn = $("examRecBtn"), note = $("examNote"), vid = $("examCam");
+  if (!examStream) {
+    try {
+      examStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" }, audio: false });
+      vid.srcObject = examStream; vid.style.display = "block";
+      btn.textContent = "⬤ START RECORDING";
+      note.textContent = "CAMERA ONLINE. POSITION DEVICE, THEN START.";
+    } catch(e) {
+      note.textContent = "CAMERA UNAVAILABLE: " + e.message + (location.protocol === "file:" ? " — camera requires the app to be hosted (https). Use the GitHub Pages link." : "");
+    }
+    return;
+  }
+  if (!examRecorder) {
+    examChunks = [];
+    examRecorder = new MediaRecorder(examStream, { mimeType: MediaRecorder.isTypeSupported("video/webm;codecs=vp9") ? "video/webm;codecs=vp9" : "video/webm", videoBitsPerSecond: 1200000 });
+    examRecorder.ondataavailable = e => examChunks.push(e.data);
+    examRecorder.onstop = examSaveProof;
+    examRecorder.start();
+    btn.textContent = "■ STOP & SUBMIT PROOF";
+    note.textContent = "RECORDING… COMPLETE ALL THREE TASKS IN FRAME.";
+  } else {
+    examRecorder.stop();
+  }
+}
+async function examSaveProof() {
+  const blob = new Blob(examChunks, { type: "video/webm" });
+  const id = "proof_" + Date.now();
+  await idbPut(id, blob);
+  const spec = examSpec();
+  S.proofs.push({ id, date: todayStr(), tier: spec.tier, size: Math.round(blob.size/1024) });
+  S.exams.push({ tier: spec.tier, date: todayStr(), proofId: id });
+  S.profile.tier = spec.tier;
+  S.profile.gold += 100;
+  save();
+  logSystemMessage(`[SYSTEM: PROMOTION — Tier ${spec.tier} attained. Proof token archived]`);
+  checkAchievements();
+  examClose();
+  const el = document.createElement("div");
+  el.className = "levelup";
+  el.innerHTML = `<div class="lu-box"><h1 style="color:var(--gold);text-shadow:0 0 30px rgba(255,211,77,0.8)">PROMOTION</h1>
+    <p class="mono mt8" style="color:var(--dim);letter-spacing:3px">TIER ${spec.tier} — ${TIERS[tierIndex(spec.tier)].name}</p>
+    <p class="mono sm mt8" style="color:var(--gold)">+100 G · PROOF TOKEN ARCHIVED (${Math.round(blob.size/1024)} KB)</p>
+    <button class="btn gold mt12" onclick="this.closest('.levelup').remove()">ACKNOWLEDGE</button></div>`;
+  document.body.appendChild(el);
+  renderStatus(); renderArchives();
+}
+
+// ---------------- ARCHIVES ----------------
+async function savePhoto(input) {
+  const file = input.files[0];
+  if (!file) return;
+  const id = "photo_" + Date.now();
+  await idbPut(id, file);
+  S.photos.push({ id, date: todayStr() });
+  save(); renderArchives();
+  toast("PROGRESS PHOTO ARCHIVED");
+  input.value = "";
+}
+async function renderArchives() {
+  if (!$("view-archives").classList.contains("active")) return; // lazy — photo blobs load only when tab opens
+  // photos
+  const grid = $("photoGrid");
+  grid.innerHTML = "";
+  for (const ph of [...S.photos].reverse().slice(0, 12)) {
+    const blob = await idbGet(ph.id);
+    if (!blob) continue;
+    const d = document.createElement("div");
+    d.className = "ph";
+    d.innerHTML = `<img src="${URL.createObjectURL(blob)}"><small>${fmtDate(ph.date).toUpperCase()}</small>`;
+    d.onclick = () => { if (confirm("Delete this photo?")) { idbDel(ph.id); S.photos = S.photos.filter(p => p.id !== ph.id); save(); renderArchives(); } };
+    grid.appendChild(d);
+  }
+  if (!S.photos.length) grid.innerHTML = `<div class="empty" style="grid-column:1/-1">NO ARCHIVED PHOTOS</div>`;
+  // proofs
+  $("proofList").innerHTML = S.proofs.length ? S.proofs.map(p =>
+    `<div class="log-line"><span style="color:var(--gold)">⬡ TIER ${p.tier} PROOF <small>${fmtDate(p.date)} · ${p.size} KB</small></span>
+     <button class="btn dim sm" onclick="playProof('${p.id}')">VIEW</button></div>`).join("")
+    : `<div class="empty">NO PROOF TOKENS — PASS A PROMOTION EXAM</div>`;
+  drawWeightChart();
+  $("calibNote").textContent = S.calibNote;
+  renderHabitAnalytics();
+  renderAchievements();
+}
+
+// ----- habit analytics: consistency score + dual-axis correlation -----
+function consistency(weekOffset) {
+  const ref = new Date();
+  ref.setDate(ref.getDate() - weekOffset * 7);
+  const wkStart = new Date(weekKey(ref.toISOString().slice(0, 10)) + "T12:00:00");
+  let total = 0, days = 0;
+  for (let i = 0; i < 7; i++) {
+    const d = new Date(wkStart);
+    d.setDate(d.getDate() + i);
+    const ds = d.toISOString().slice(0, 10);
+    if (ds > todayStr()) break;
+    total += habitPct(ds);
+    days++;
+  }
+  return days ? Math.round(total / days) : 0;
+}
+function renderHabitAnalytics() {
+  if (!$("consThis")) return;
+  $("consThis").textContent = consistency(0) + "%";
+  $("consLast").textContent = consistency(1) + "%";
+  drawHabitCorrChart();
+}
+function drawHabitCorrChart() {
+  const c = $("habitCorrChart");
+  if (!c) return;
+  const dpr = window.devicePixelRatio || 1;
+  const W = c.clientWidth || 320, H = 200;
+  c.width = W * dpr; c.height = H * dpr;
+  const x = c.getContext("2d");
+  x.scale(dpr, dpr); x.clearRect(0, 0, W, H);
+  const days = [];
+  for (let i = 13; i >= 0; i--) { const d = new Date(); d.setDate(d.getDate() - i); days.push(d.toISOString().slice(0, 10)); }
+  const pad = { l: 40, r: 36, t: 12, b: 22 };
+  const bw = (W - pad.l - pad.r) / days.length;
+  // right axis — daily habit completion % bars (purple)
+  const pyR = v => H - pad.b - v / 100 * (H - pad.t - pad.b);
+  x.fillStyle = "rgba(139,92,246,0.45)";
+  days.forEach((ds, i) => {
+    const p = habitPct(ds);
+    if (p > 0) x.fillRect(pad.l + i * bw + 1, pyR(p), bw - 2, (H - pad.b) - pyR(p));
+  });
+  // left axis — weight line (neon blue)
+  const wpts = days.map((ds, i) => ({ i, w: (S.weights.find(e => e.date === ds) || {}).kg })).filter(p => p.w);
+  if (wpts.length >= 2) {
+    const ws = wpts.map(p => p.w);
+    const ymin = Math.min(...ws) - 0.5, ymax = Math.max(...ws) + 0.5;
+    const pyL = v => H - pad.b - (v - ymin) / (ymax - ymin) * (H - pad.t - pad.b);
+    x.strokeStyle = "#2ee6ff"; x.lineWidth = 2; x.shadowColor = "rgba(46,230,255,0.7)"; x.shadowBlur = 8;
+    x.beginPath();
+    wpts.forEach((p, j) => j ? x.lineTo(pad.l + p.i * bw + bw / 2, pyL(p.w)) : x.moveTo(pad.l + p.i * bw + bw / 2, pyL(p.w)));
+    x.stroke(); x.shadowBlur = 0;
+    x.fillStyle = "#2ee6ff";
+    wpts.forEach(p => { x.beginPath(); x.arc(pad.l + p.i * bw + bw / 2, pyL(p.w), 3, 0, 7); x.fill(); });
+    x.fillStyle = "#6b7689"; x.font = "9px monospace"; x.textAlign = "right";
+    x.fillText(ymax.toFixed(1), pad.l - 4, pad.t + 8);
+    x.fillText(ymin.toFixed(1), pad.l - 4, H - pad.b);
+  } else {
+    x.fillStyle = "#6b7689"; x.font = "10px monospace"; x.textAlign = "center";
+    x.fillText("LOG WEIGHT 2+ TIMES IN 14D FOR CORRELATION LINE", W / 2, pad.t + 14);
+  }
+  x.fillStyle = "#6b7689"; x.font = "9px monospace"; x.textAlign = "left";
+  x.fillText("100%", W - pad.r + 4, pad.t + 8);
+  x.fillText("0%", W - pad.r + 4, H - pad.b);
+  x.textAlign = "center";
+  [0, 7, 13].forEach(i => x.fillText(days[i].slice(5).replace("-", "/"), pad.l + i * bw + bw / 2, H - 8));
+}
+async function playProof(id) {
+  const blob = await idbGet(id);
+  if (!blob) { toast("PROOF DATA MISSING"); return; }
+  const v = document.createElement("video");
+  v.src = URL.createObjectURL(blob); v.controls = true; v.autoplay = true; v.playsInline = true;
+  v.style.cssText = "position:fixed;inset:8%;z-index:400;max-width:84%;margin:auto;border:1px solid var(--gold)";
+  v.onclick = () => v.remove();
+  document.body.appendChild(v);
+}
+
+// ----- weight + dynamic calibration -----
+function logWeight() {
+  let v = parseFloat($("wKg").value);
+  if (!v || v <= 0) return;
+  if ($("wUnit").value === "lb") v = +(v * 0.45359).toFixed(1);
+  const bf = parseFloat($("wBf").value) || null;
+  const mm = parseFloat($("wMm").value) || null;
+  const existing = S.weights.find(w => w.date === todayStr());
+  if (existing) {
+    existing.kg = v;
+    if (bf) existing.bf = bf;
+    if (mm) existing.mm = mm;
+  } else {
+    const entry = { date: todayStr(), kg: v };
+    if (bf) entry.bf = bf;
+    if (mm) entry.mm = mm;
+    S.weights.push(entry);
+  }
+  S.weights.sort((a,b) => a.date.localeCompare(b.date));
+  $("wKg").value = ""; $("wBf").value = ""; $("wMm").value = "";
+  calibrate();
+  save(); checkWeekly(); renderArchives();
+  toast("WEIGHT CALIBRATED: " + v + " KG");
+  logSystemMessage(`[CALIBRATION: Body weight ${v} kg logged]`);
+}
+function weeklyTrend() {
+  if (S.weights.length < 2) return null;
+  const last = S.weights[S.weights.length - 1];
+  const ref = [...S.weights].reverse().find(w => {
+    const days = (new Date(last.date) - new Date(w.date)) / 86400000;
+    return days >= 5;
+  });
+  if (!ref) return null;
+  const days = (new Date(last.date) - new Date(ref.date)) / 86400000;
+  return (last.kg - ref.kg) / days * 7; // kg per week
+}
+function calibrate() {
+  const tr = weeklyTrend();
+  if (tr === null) { S.calibNote = "LOG WEEKLY WEIGHT — BASELINE AUTO-CALIBRATES FROM TREND."; return; }
+  const target = (CLASSES[S.goal] || CLASSES.maintain).target;
+  const diff = tr - target; // positive = gaining faster than goal
+  let adj = 0;
+  if (Math.abs(diff) > 0.15) adj = diff > 0 ? -100 : 100;
+  if (adj !== 0) {
+    S.baseline.cal = Math.max(1200, S.baseline.cal + adj);
+    S.baseline.p = Math.round(S.baseline.p); // protein held
+    S.baseline.c = Math.max(50, S.baseline.c + Math.round(adj * 0.6 / 4));
+    S.baseline.f = Math.max(30, S.baseline.f + Math.round(adj * 0.4 / 9));
+    S.calibNote = `TREND ${tr>0?"+":""}${tr.toFixed(2)} KG/WK vs GOAL ${target>0?"+":""}${target} → BASELINE ${adj>0?"+":""}${adj} KCAL (NOW ${S.baseline.cal}).`;
+  } else {
+    S.calibNote = `TREND ${tr>0?"+":""}${tr.toFixed(2)} KG/WK — WITHIN GOAL RANGE. BASELINE HOLDS AT ${S.baseline.cal} KCAL.`;
+  }
+}
+function drawWeightChart() {
+  const c = $("weightChart");
+  const dpr = window.devicePixelRatio || 1;
+  const W = c.clientWidth || 320, H = 200;
+  c.width = W * dpr; c.height = H * dpr;
+  const x = c.getContext("2d");
+  x.scale(dpr, dpr); x.clearRect(0, 0, W, H);
+  const pts = S.weights;
+  if (pts.length < 2) {
+    x.fillStyle = "#6b7689"; x.font = "11px monospace"; x.textAlign = "center";
+    x.fillText("LOG 2+ ENTRIES TO PLOT TREND", W/2, H/2);
+    return;
+  }
+  const pad = { l: 44, r: 12, t: 14, b: 24 };
+  const ys = pts.map(p => p.kg);
+  const ymin = Math.min(...ys) - 1, ymax = Math.max(...ys) + 1;
+  const px = i => pad.l + i * (W - pad.l - pad.r) / (pts.length - 1);
+  const py = v => H - pad.b - (v - ymin) / (ymax - ymin) * (H - pad.t - pad.b);
+  x.strokeStyle = "#1d2435"; x.fillStyle = "#6b7689"; x.font = "10px monospace"; x.textAlign = "right";
+  for (let g = 0; g <= 4; g++) {
+    const v = ymin + (ymax - ymin) * g / 4, y = py(v);
+    x.beginPath(); x.moveTo(pad.l, y); x.lineTo(W - pad.r, y); x.stroke();
+    x.fillText(v.toFixed(1), pad.l - 6, y + 3);
+  }
+  // neon line with glow
+  x.shadowColor = "rgba(46,230,255,0.8)"; x.shadowBlur = 10;
+  x.strokeStyle = "#2ee6ff"; x.lineWidth = 2;
+  x.beginPath();
+  pts.forEach((p, i) => i ? x.lineTo(px(i), py(p.kg)) : x.moveTo(px(i), py(p.kg)));
+  x.stroke();
+  x.shadowBlur = 0;
+  x.fillStyle = "#2ee6ff";
+  pts.forEach((p, i) => { x.beginPath(); x.arc(px(i), py(p.kg), 3, 0, 7); x.fill(); });
+  x.fillStyle = "#6b7689"; x.textAlign = "center";
+  const step = Math.ceil(pts.length / 5);
+  pts.forEach((p, i) => { if (i % step === 0 || i === pts.length - 1) x.fillText(p.date.slice(5).replace("-","/"), px(i), H - 8); });
+}
+
+// ---------------- WAVEFORM (geometric, shifting) ----------------
+let waveEnergy = 1;
+function waveExcite() {} // wave motion disabled — waveform renders static
+function drawWave(canvas, t, scale) {
+  // static hand-plotted topographic contour map — no glow, no motion
+  if (!canvas) return;
+  const dpr = window.devicePixelRatio || 1;
+  const W = canvas.clientWidth || canvas.width, H = canvas.clientHeight || canvas.height;
+  if (canvas.width !== W * dpr) { canvas.width = W * dpr; canvas.height = H * dpr; }
+  const x = canvas.getContext("2d");
+  x.setTransform(dpr, 0, 0, dpr, 0, 0);
+  x.clearRect(0, 0, W, H);
+  const mid = H / 2, segs = 30;
+  const colors = ["rgba(201,168,106,0.85)", "rgba(176,137,104,0.6)", "rgba(122,155,109,0.5)", "rgba(201,168,106,0.28)"];
+  for (let layer = 0; layer < 4; layer++) {
+    x.beginPath();
+    x.strokeStyle = colors[layer];
+    x.lineWidth = layer === 0 ? 1.8 : 1.1;
+    for (let i = 0; i <= segs; i++) {
+      const px = i / segs * W;
+      const ph = i * (0.55 + layer * 0.13) + layer * 1.7; // fixed phases
+      const amp = (Math.sin(ph) * 0.55 + Math.sin(ph * 0.41 + layer) * 0.45) * (H * 0.28) * (scale || 1);
+      const y = mid + Math.round(amp / 5) * 5 + (layer - 1.5) * 6; // parallel contour offsets
+      i ? x.lineTo(px, y) : x.moveTo(px, y);
+    }
+    x.stroke();
+  }
+}
+function waveLoop() {
+  // single static render — no animation loop
+  const t = 4.2; // fixed phase, chosen for a balanced geometric shape
+  drawWave($("waveStrip"), t, 0.9);
+  drawWave($("waveOrb"), t, 1.3);
+  drawWave($("aiWaveBig"), t, 1.1);
+}
+window.addEventListener("resize", waveLoop); // re-fit on rotation/resize only
+
+// ---------------- ACHIEVEMENTS + TITLES ----------------
+const ACHIEVEMENTS = [
+  { id: "first_blood", title: "First Blood", desc: "Complete your first Workout Engine session", cond: () => S.stats.totalWorkouts >= 1 },
+  { id: "iron_will", title: "Iron Will", desc: "5 consecutive days with zero punishments", cond: () => S.stats.cleanStreak >= 5 },
+  { id: "shadow_sovereign", title: "Shadow Sovereign", desc: "Reach C-Rank", cond: () => tierIndex(S.profile.tier) >= tierIndex("C") },
+  { id: "beast_mode", title: "Beast Mode", desc: "Log 50 total workout sets", cond: () => S.stats.totalSets >= 50 }
+];
+function checkAchievements() {
+  ACHIEVEMENTS.forEach(a => {
+    if (!S.achievements.unlocked.includes(a.id) && a.cond()) {
+      S.achievements.unlocked.push(a.id);
+      logSystemMessage(`[ACHIEVEMENT: Title '${a.title}' unlocked]`);
+      toast(`TITLE UNLOCKED — ${a.title.toUpperCase()}`, true);
+    }
+  });
+  save();
+}
+function equipTitle(id) {
+  const a = ACHIEVEMENTS.find(x => x.id === id);
+  if (!a || !S.achievements.unlocked.includes(id)) return;
+  S.achievements.title = S.achievements.title === a.title ? null : a.title;
+  save(); renderStatus(); renderAchievements();
+  logSystemMessage(S.achievements.title ? `[SYSTEM: Title '${a.title}' equipped]` : "[SYSTEM: Title cleared]");
+}
+function renderAchievements() {
+  const el = $("achList");
+  if (!el) return;
+  el.innerHTML = ACHIEVEMENTS.map(a => {
+    const un = S.achievements.unlocked.includes(a.id);
+    const eq = S.achievements.title === a.title;
+    return `<div class="quest-item ${un ? "" : "locked"}">
+      <div class="q-body"><div class="q-name">${a.title} ${eq ? '<span class="title-tag">[EQUIPPED]</span>' : ""}</div>
+        <div class="q-rewards">${a.desc}</div></div>
+      ${un ? `<button class="btn sm ${eq ? "gold" : "purple"}" onclick="equipTitle('${a.id}')">${eq ? "UNEQUIP" : "EQUIP"}</button>`
+           : '<span class="q-attr">LOCKED</span>'}
+    </div>`;
+  }).join("");
+  $("achStats").textContent = `WORKOUTS ${S.stats.totalWorkouts} · SETS ${S.stats.totalSets} · MEALS ${S.stats.totalMeals} · CLEAN STREAK ${S.stats.cleanStreak}D`;
+}
+
+// ---------------- SYSTEM SHOP (AURA THEMES) ----------------
+const THEME_BASE = { "--blue": "#c9a86a", "--blue-soft": "rgba(201,168,106,0.12)", "--purple": "#b08968", "--purple-soft": "rgba(176,137,104,0.14)", "--gold": "#d9b36a" };
+const THEMES = {
+  standard: { name: "Guild Standard", price: 0, swatch: ["#c9a86a", "#b08968", "#d9b36a"], vars: {} },
+  monarch:  { name: "Shadow Monarch", price: 150, swatch: ["#ff3b4f", "#8a8f9c", "#d8dbe2"],
+              vars: { "--blue": "#ff3b4f", "--blue-soft": "rgba(255,59,79,0.12)", "--purple": "#8a8f9c", "--purple-soft": "rgba(138,143,156,0.14)", "--gold": "#d8dbe2" } },
+  glitch:   { name: "Glitch Hacker", price: 250, swatch: ["#3eff6e", "#ffb000", "#ffb000"],
+              vars: { "--blue": "#3eff6e", "--blue-soft": "rgba(62,255,110,0.12)", "--purple": "#ffb000", "--purple-soft": "rgba(255,176,0,0.14)", "--gold": "#ffb000" } }
+};
+function applyTheme(key) {
+  const th = THEMES[key] || THEMES.standard; // graceful fallback for unknown keys
+  const vars = { ...THEME_BASE, ...th.vars };
+  for (const [k, v] of Object.entries(vars)) document.documentElement.style.setProperty(k, v);
+}
+function buyTheme(key) {
+  const th = THEMES[key];
+  if (!th) return;
+  S.shop = S.shop || { owned: ["standard"], equipped: "standard" }; // fallback for sparse saves
+  if (!S.shop.owned.includes(key)) {
+    if ((S.profile.gold || 0) < th.price) { toast("INSUFFICIENT GOLD — " + th.price + " G REQUIRED"); return; }
+    S.profile.gold -= th.price;
+    S.shop.owned.push(key);
+    logSystemMessage(`[SHOP: Aura '${th.name}' acquired. -${th.price} Gold]`);
+  }
+  S.shop.equipped = key;
+  applyTheme(key);
+  save(); renderStatus(); renderShop();
+  logSystemMessage(`[SYSTEM: Aura '${th.name}' equipped]`);
+  toast("AURA EQUIPPED — " + th.name.toUpperCase(), true);
+}
+function renderShop() {
+  const el = $("shopGrid");
+  if (!el) return;
+  S.shop = S.shop || { owned: ["standard"], equipped: "standard" };
+  $("shopGold").textContent = (S.profile.gold || 0) + " G";
+  el.innerHTML = Object.entries(THEMES).map(([k, t]) => {
+    const owned = S.shop.owned.includes(k), eq = S.shop.equipped === k;
+    return `<div class="shop-card ${eq ? "eq" : ""}">
+      <div class="swatches">${t.swatch.map(c => `<span style="background:${c};box-shadow:0 0 8px ${c}"></span>`).join("")}</div>
+      <div class="mono xs" style="margin:6px 0 2px">${t.name.toUpperCase()}</div>
+      <div class="dim xs mono">${owned ? (eq ? "EQUIPPED" : "OWNED") : t.price + " G"}</div>
+      <button class="btn sm ${eq ? "dim" : "gold"} mt8" ${eq ? "disabled" : ""} onclick="buyTheme('${k}')">${eq ? "ACTIVE" : (owned ? "EQUIP" : "BUY")}</button>
+    </div>`;
+  }).join("");
+}
+
+// ---------------- CLOCK + INIT ----------------
+function tickClock() {
+  const n = new Date();
+  $("sysTime").textContent = n.toISOString().slice(0,10) + " " + n.toTimeString().slice(0,5);
+}
+async function init() {
+  await idbOpen();
+  tickClock(); setInterval(tickClock, 30000);
+  applyTheme((S.shop && S.shop.equipped) || "standard"); // restore purchased aura instantly
+  routeGate(); // auth gate / onboarding intercept before anything renders
+  logSystemMessage(`[CALIBER SYSTEM ONLINE — ${todayStr()}]`);
+  checkPenalty();       // judge yesterday's board BEFORE it gets replaced
+  ensureDailyBoard();   // generate today's rank-based board
+  checkWeekly();
+  checkAchievements();
+  scheduleMidnight();   // live refresh + judgment at 00:00
+  renderStatus(); // other tabs render lazily on first activation
+  // (first-run auto-open of the settings modal removed — config opens only via the ⚙ button)
+  waveLoop();
+}
+init();
+</script>
+</body>
+</html>
